@@ -55,6 +55,11 @@ skip the clock ahead. *Live* sends from the connected Gmail and reads real repli
 the operator key (open the app as `/?key=<OPERATOR_KEY>`, or send `key` with the upload). Typed replies are refused on
 live campaigns, so nobody can answer for a creator. Same rules, same emails in both modes.
 
+**Inbox copies (Resend).** With `RESEND_API_KEY` and `DEMO_INBOX` set, the operator can tick "Also send a real copy of
+every email to my inbox" on a sandbox upload: every offer, counter, `ESCALATION [INV-xxx]` and summary is also delivered
+to `DEMO_INBOX`, marked with who it was meant for. Without a verified domain Resend can only deliver to the account
+owner's own address and cannot receive replies, so this is for demos and checks, not for reaching creators.
+
 ## API (for scripts)
 
 | Call | Does |

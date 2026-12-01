@@ -181,6 +181,7 @@ pre.summary{background:#1c1416;color:#fff;border-radius:12px;padding:14px;font:1
           <select id="mode"><option value="live">Live: send from Gmail, read real replies</option>
             <option value="sandbox">Sandbox: emails stay here, you type the replies</option></select>
           <button class="primary" id="go" disabled><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Check file and send offers</button>
+          <label id="mirrorWrap" class="small" style="display:none;align-items:center;gap:6px"><input type="checkbox" id="mirror" checked> Also send a real copy of every email to my inbox</label>
           <span class="muted small">If anything in the file is wrong, no creator is emailed.</span>
         </div>
         <div class="rules">
@@ -221,6 +222,7 @@ async function loadHealth(){health=await api('/api/health');
   const lo=$('#mode').querySelector('[value=live]');lo.disabled=!canLive;
   if(!canLive)lo.textContent=health.gmail_connected?'Live: needs the operator link':'Live: Gmail not connected';
   $('#mode').value=canLive?'live':'sandbox';
+  if(opKey&&health.mirror_available)$('#mirrorWrap').style.display='inline-flex';
   const p=new URLSearchParams(location.search);
   if(p.get('google'))$('#banner').innerHTML=`<div class="banner ${p.get('google')==='connected'?'s-CONFIRMED':'s-DECLINED'}">Gmail ${p.get('google')==='connected'?'connected':'connection failed'}.</div>`}
 
@@ -230,7 +232,7 @@ $('#file').onchange=e=>pick(e.target.files[0]);
 const drop=$('#drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');pick(e.dataTransfer.files[0])};
 $('#go').onclick=async()=>{if(!picked)return;const g=$('#go');g.disabled=true;const html=g.innerHTML;g.textContent='Checking and sending…';
-  const fd=new FormData();fd.append('file',picked);fd.append('mode',$('#mode').value);if(opKey)fd.append('key',opKey);
+  const fd=new FormData();fd.append('file',picked);fd.append('mode',$('#mode').value);if(opKey)fd.append('key',opKey);if($('#mirrorWrap').style.display!=='none'&&$('#mirror').checked&&$('#mode').value==='sandbox')fd.append('mirror','1');
   const out=await api('/api/upload',{method:'POST',body:fd});g.innerHTML=html;g.disabled=false;
   if(out.id){history.replaceState(null,'','?c='+out.id)}render(out);loadList()};
 
@@ -257,7 +259,7 @@ function render(c){current=c;clearTimeout(timer);
   const t0=inv[0]||{};
   $('#heroTitle').textContent=t0.campaign||'Campaign';
   $('#heroSub').innerHTML=`${esc(t0.product||'')} · ${esc(t0.deliverables||'')} · post by ${esc(t0.posting_deadline||'')} · reporting to ${esc(c.managers.join(', '))}`;
-  $('#pills').innerHTML=baseChips()+`<span class="chip">${c.status==='done'?'Done, summary sent':'Running · '+esc(c.mode)}</span>`;
+  $('#pills').innerHTML=baseChips()+`<span class="chip">${c.status==='done'?'Done, summary sent':'Running · '+esc(c.mode)}</span>`+(c.mirrored?'<span class="chip">Copies to your inbox</span>':'');
   $('#heroBtns').innerHTML=`${c.mode==='sandbox'&&c.status==='running'?`<button class="ghost" onclick="advance(${health.timers?.reminder_after_min||40})">${icon('clock')}Skip ahead ${health.timers?.reminder_after_min||40} min</button>`:''}<button class="ghost" onclick="refresh()">Refresh</button><button class="ghost" onclick="showUpload()"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New campaign</button>`;
   $('#kpis').innerHTML=[
     ['users',`${closed}/${n}`,'accounted for',c.status==='done'?'All closed':`${cnt('WAITING')} still talking`],

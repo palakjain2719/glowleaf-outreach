@@ -51,6 +51,7 @@ def health():
     from glowleaf.llm import llm_available
     return {"ok": True, "gmail_connected": engine.gmail_connected(), "ai_reader": llm_available(),
             "default_mode": "sandbox", "live_needs_key": bool(config.secret("OPERATOR_KEY")),
+            "mirror_available": engine.mirror_available(),
             "timers": {"reminder_after_min": config.REMINDER_AFTER_MIN, "give_up_after_min": config.GIVE_UP_AFTER_MIN,
                        "hard_stop_min": config.HARD_STOP_MIN}}
 
@@ -79,7 +80,10 @@ async def _upload(request: Request, file: Optional[UploadFile], mode: Optional[s
     data = await file.read(MAX_UPLOAD + 1)
     if len(data) > MAX_UPLOAD:
         return JSONResponse(status_code=400, content={"ok": False, "status": "rejected", "errors": ["File is larger than 5 MB."]})
-    out = engine.upload(data, file.filename or "", mode=mode, launch=str(launch).lower() not in ("0", "false", "no"))
+    # Real copies to the demo inbox are the operator's choice only (they land in the operator's own mailbox).
+    mirror = str(form.get("mirror") or "").lower() in ("1", "true", "yes", "on") and _is_operator(key)
+    out = engine.upload(data, file.filename or "", mode=mode, launch=str(launch).lower() not in ("0", "false", "no"),
+                        mirror=mirror)
     return JSONResponse(status_code=200, content=out)
 
 

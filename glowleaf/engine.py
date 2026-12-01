@@ -10,7 +10,7 @@ import uuid
 from typing import Callable, Dict, List, Optional
 
 from . import config, emails
-from .mailer import GmailMailer, OutboxMailer
+from .mailer import GmailMailer, MirrorMailer, OutboxMailer
 from .reader import read_reply, strip_quoted
 from .roster import parse_roster
 from .rules import decide
@@ -29,10 +29,18 @@ def set_mailer_factory(f: Optional[Callable[[str], object]]) -> None:
     _mailer_factory = f
 
 
-def mailer_for(mode: str):
+def mailer_for(mode: str, c: Optional[dict] = None):
     if _mailer_factory:
         return _mailer_factory(mode)
-    return GmailMailer() if mode == "live" else OutboxMailer()
+    if mode == "live":
+        return GmailMailer()
+    if c and c.get("mirror_to") and config.secret("RESEND_API_KEY"):
+        return MirrorMailer(c["mirror_to"])
+    return OutboxMailer()
+
+
+def mirror_available() -> bool:
+    return bool(config.secret("RESEND_API_KEY") and config.secret("DEMO_INBOX"))
 
 
 def gmail_connected() -> bool:
@@ -134,7 +142,7 @@ def _close(c: dict, inv: dict, at: dt.datetime, status: str, fee: Optional[int],
 
 # ---------------------------------------------------------------- upload
 def upload(data: bytes, filename: str = "", mode: Optional[str] = None, launch: bool = True,
-           now: Optional[dt.datetime] = None) -> dict:
+           now: Optional[dt.datetime] = None, mirror: bool = False) -> dict:
     """Check the file; if it is sound, create the campaign and (by default) send every offer.
     If it isn't, tell the manager(s) what's wrong and send nothing to creators."""
     now = now or utcnow()
@@ -144,7 +152,8 @@ def upload(data: bytes, filename: str = "", mode: Optional[str] = None, launch: 
     parsed = parse_roster(data, filename)
     cid = now.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     c = {"id": cid, "file_name": filename, "created_at": iso(now), "mode": mode, "clock_offset_min": 0,
-         "warnings": parsed["warnings"], "errors": parsed["errors"], "events": [], "outbox": []}
+         "warnings": parsed["warnings"], "errors": parsed["errors"], "events": [], "outbox": [],
+         "mirror_to": config.secret("DEMO_INBOX") if (mirror and mode == "sandbox" and mirror_available()) else ""}
     if not parsed["ok"]:
         c["status"] = "rejected"
         managers = sorted({inv["manager_email"] for inv in parsed["invites"] if inv.get("manager_email")})
@@ -184,7 +193,7 @@ def upload(data: bytes, filename: str = "", mode: Optional[str] = None, launch: 
 
 def _safe_mailer(c: dict, mode: str):
     try:
-        return mailer_for(mode)
+        return mailer_for(mode, c)
     except Exception as e:  # noqa: BLE001 - e.g. Gmail token expired: fall back to the outbox and say so
         _event(c, utcnow(), f"Gmail unavailable ({type(e).__name__}: {str(e)[:120]}); using the in-app outbox")
         return OutboxMailer()
@@ -203,7 +212,7 @@ def start(cid: str, now: Optional[dt.datetime] = None) -> dict:
         if c["status"] != "ready":
             return view(c)
         at = now_for(c, now)
-        mailer = mailer_for(c["mode"])
+        mailer = _safe_mailer(c, c["mode"])
         c["status"] = "running"
         c["launched_at"] = iso(at)
         for iid in c["order"]:
@@ -216,7 +225,8 @@ def start(cid: str, now: Optional[dt.datetime] = None) -> dict:
             inv["state"] = OPEN
             if not ok:
                 inv["last_outbound_at"] = iso(at)   # timers still close it, so nothing is left hanging
-        _event(c, at, "offers sent")
+        _event(c, at, "offers sent" + (" (copies to the demo inbox)" if c.get("mirror_to") else ""))
+        _mirror_errors(c, mailer, at)
         _maybe_finish(c, mailer, at)
         save(c)
         return view(c)
@@ -307,6 +317,7 @@ def tick(cid: str, now: Optional[dt.datetime] = None, injected: Optional[Dict[st
         # 3. timers
         _timers(c, mailer, at)
         _maybe_finish(c, mailer, at)
+        _mirror_errors(c, mailer, at)
         c["last_tick_at"] = iso(at)
         save(c)
         out = view(c)
@@ -359,6 +370,13 @@ def summary_text(c: dict, manager: Optional[str] = None) -> str:
     return "\n".join(f"{r['invite_id']} | {r['status']} | {r['fee'] if r['fee'] is not None else '-'}" for r in rows)
 
 
+def _mirror_errors(c: dict, mailer, at: dt.datetime) -> None:
+    for e in getattr(mailer, "errors", [])[:3]:
+        _event(c, at, f"inbox copy failed: {e}")
+    if getattr(mailer, "errors", None):
+        mailer.errors.clear()
+
+
 def _maybe_finish(c: dict, mailer, at: dt.datetime) -> None:
     if c["status"] != "running" or any(c["invites"][i]["state"] not in TERMINAL for i in c["order"]):
         return
@@ -405,6 +423,7 @@ def view(c: dict) -> dict:
                                                  "history", "readings")})
     rejected = c.get("status") == "rejected"
     return {"ok": not rejected, "id": c["id"], "status": c["status"], "mode": c.get("mode"),
+            "mirrored": bool(c.get("mirror_to")),
             "file_name": c.get("file_name"), "created_at": c.get("created_at"), "launched_at": c.get("launched_at"),
             "finished_at": c.get("finished_at"), "clock": iso(now_for(c)), "clock_offset_min": c.get("clock_offset_min", 0),
             "errors": c.get("errors", []), "warnings": c.get("warnings", []), "managers": c.get("managers", []),
