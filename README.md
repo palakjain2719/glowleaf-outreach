@@ -82,6 +82,6 @@ Without any keys it runs in sandbox mode with files under `data/`. Sample roster
    `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Publish the consent screen (in "Testing", tokens expire after 7 days).
 3. Set `LLM_API_KEY` (Gemini), `OPERATOR_KEY`, `CRON_SECRET`, `PUBLIC_URL`.
 4. Open `https://<app>/api/google/connect?key=<OPERATOR_KEY>` once to connect the sending Gmail.
-5. GitHub repo secrets `APP_URL` and `CRON_SECRET` turn on the 5-minute tick.
+5. `.github/workflows/tick.yml` calls `/api/cron/tick` every 5 minutes (set `CRON_SECRET` only if you also send it from the workflow).
 
 See `docs/lessons.md` for what we learned from reviewing another build.
