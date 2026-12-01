@@ -119,13 +119,9 @@ def escalation(inv: dict, terms: List[dict], reply_text: str, on_table: int, fee
 
 
 def summary_body(rows: List[dict]) -> str:
-    """One line per invitation, exactly 'INV-001 | CONFIRMED | 12000'. Notes follow after a blank line."""
-    lines = [f"{r['invite_id']} | {r['status']} | {r['fee'] if r['fee'] is not None else '-'}" for r in rows]
-    notes = [f"{r['invite_id']}: {r['name']} - {r['note']}" for r in rows if r.get("note")]
-    body = "\n".join(lines)
-    if notes:
-        body += "\n\nNotes\n" + "\n".join(notes)
-    return body
+    """Exactly what the brief shows: one line per invitation, 'INV-001 | CONFIRMED | 12000', nothing else.
+    (The reasons behind each outcome are in the app, not in this email, so a script can read every line.)"""
+    return "\n".join(f"{r['invite_id']} | {r['status']} | {r['fee'] if r['fee'] is not None else '-'}" for r in rows)
 
 
 def rejection(errors: List[str], filename: str) -> Dict[str, str]:

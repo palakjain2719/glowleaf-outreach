@@ -41,7 +41,7 @@ def test_full_campaign(sent):
     esc = [s for s in sent if s["subject"] == "ESCALATION [INV-003]"]
     assert len(esc) == 1 and esc[0]["to"] == "manager@example.com"
     summaries = [s for s in sent if s["subject"] == "Creator outreach summary"]
-    assert len(summaries) == 1 and summaries[0]["body"].startswith("INV-001 | CONFIRMED | 10000\n")
+    assert len(summaries) == 1 and summaries[0]["body"] == out["summary"]   # only the six lines, nothing else
     # opt-out: nothing after the opt-out reply
     assert not [s for s in sent if s["to"] == "meher.shah@example.com" and "stop" not in s["body"]][1:]
     assert out["finished_at"] <= (T0 + dt.timedelta(hours=2)).isoformat()
