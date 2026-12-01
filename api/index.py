@@ -205,7 +205,9 @@ def google_status():
 
 @app.get("/api/google/connect")
 def google_connect(request: Request):
-    _operator(request)
+    # The first connection is open (there is nothing to take over yet); replacing a connected Gmail needs the key.
+    if engine.gmail_connected():
+        _operator(request)
     from glowleaf.google import auth_url
     if not config.secret("GOOGLE_CLIENT_ID"):
         raise HTTPException(500, "GOOGLE_CLIENT_ID is not set on the server")
