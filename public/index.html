@@ -3,87 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Glowleaf Outreach Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f8f6;--card:#fff;--ink:#14231c;--muted:#5d6f66;--line:#e2e9e5;--brand:#1f4d3a;--brand2:#2f7a5a;
---ok:#1f8a5b;--okbg:#e5f5ec;--warn:#b26b00;--warnbg:#fff3df;--bad:#b4312b;--badbg:#fdebea;--info:#2b5fb4;--infobg:#e8f0fd;--grey:#6b7280;--greybg:#eef0f2}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1714;--card:#16211c;--ink:#e6efe9;--muted:#93a69c;--line:#26352e;--brand:#7fd1a8;--brand2:#5cbf8f;
---okbg:#163a29;--warnbg:#3a2c12;--badbg:#3d1a18;--infobg:#172a46;--greybg:#222b27}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
-header{background:#1f4d3a;color:#fff;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header h1{font-size:17px;margin:0;font-weight:700}header .sub{opacity:.8;font-size:13px}
-.pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.15)}
-main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-h2{font-size:15px;margin:0 0 10px}h3{font-size:13px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer}
-.drop.on{border-color:var(--brand2);background:var(--okbg)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
-button.primary{background:var(--brand2);border-color:var(--brand2);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}
-select,textarea,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px}
-textarea{width:100%;min-height:60px}
+:root{
+  --red:#c8102e;--red-d:#9e0b22;--red-dd:#7a0819;--red-l:#fde8ec;--red-ll:#fff5f7;
+  --ink:#1c1416;--muted:#7a6a6e;--line:#f0e4e7;--bg:#faf6f7;--card:#ffffff;
+  --ok:#15803d;--okbg:#e7f6ec;--warn:#b45309;--warnbg:#fef3e2;--slate:#475569;--slatebg:#eef1f5;--grey:#8a8a8a;--greybg:#f2f2f2;
+  --shadow:0 1px 2px rgba(122,8,25,.04),0 8px 24px rgba(122,8,25,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--red)}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:500}
+button:hover{border-color:#e6c9cf}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button.primary:hover{background:var(--red-d)}
+button.ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+button.ghost:hover{background:rgba(255,255,255,.24)}
+button:disabled{opacity:.5;cursor:default}
+select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{width:100%;min-height:64px;resize:vertical}
+textarea:focus,select:focus{outline:2px solid var(--red-l);border-color:#e7b3bd}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* layout */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:#fff;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--red);display:grid;place-items:center;color:#fff}
+.logo b{font-size:15px;display:block;line-height:1.1}.logo span{font-size:11px;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;cursor:pointer;border:0;background:none;width:100%}
+.nav:hover{background:var(--red-ll)}.nav.on{background:var(--red);color:#fff}
+.side-h{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:16px 10px 6px}
+.camp{display:block;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.camp:hover{background:var(--red-ll)}.camp.on{background:var(--red-l)}
+.camp b{font-size:13px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camp small{color:var(--muted);font-size:11px}
+.bar{height:4px;border-radius:4px;background:var(--line);display:flex;overflow:hidden;margin-top:5px}
+.side-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:grid;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+
+main{min-width:0}
+.hero{background:linear-gradient(135deg,var(--red) 0%,var(--red-d) 70%,var(--red-dd) 100%);color:#fff;padding:22px 28px 96px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-80px;top:-120px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.06)}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.chip{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;gap:6px}
+.hero h1{font-size:26px;margin:18px 0 2px;font-weight:800;letter-spacing:-.01em;position:relative;z-index:1}
+.hero p{margin:0;opacity:.85;position:relative;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:-72px 28px 0;position:relative;z-index:2}
+.kpi{background:#fff;border-radius:16px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.kpi .ic{width:34px;height:34px;border-radius:10px;background:var(--red-l);color:var(--red);display:grid;place-items:center;margin-bottom:10px}
+.kpi .v{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi .t{font-size:11px;font-weight:600;color:var(--ok);margin-top:6px}
+.wrap{padding:18px 28px 60px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:1fr 1fr 1.3fr}.g2{grid-template-columns:1.9fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:15px;margin:0;font-weight:700;display:flex;align-items:center;gap:8px}
+.card .hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card .hd .r{margin-left:auto}
 .muted{color:var(--muted)}.small{font-size:12px}
-.errors{background:var(--badbg);border-radius:10px;padding:12px 14px}.errors li{margin:3px 0}
-.warns{background:var(--warnbg);border-radius:10px;padding:10px 14px;margin-top:8px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.stat{border:1px solid var(--line);border-radius:10px;padding:10px}.stat b{font-size:22px;display:block}
-pre.summary{background:var(--greybg);border-radius:10px;padding:12px;font:13px/1.6 ui-monospace,Menlo,monospace;overflow:auto;margin:0}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-td:first-child{white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:600}tr.inv{cursor:pointer}tr.inv:hover{background:var(--greybg)}
-.s{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.s-CONFIRMED{background:var(--okbg);color:var(--ok)}.s-DECLINED{background:var(--badbg);color:var(--bad)}
+
+/* upload */
+.drop{display:block;border:2px dashed #ecc8cf;background:var(--red-ll);border-radius:14px;padding:26px;text-align:center;cursor:pointer;transition:.15s}
+.drop.on,.drop:hover{border-color:var(--red);background:var(--red-l)}
+.drop .ic{width:46px;height:46px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;margin:0 auto 10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.step{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.step i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--red-l);color:var(--red);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin-top:14px}
+.rules div{font-size:12.5px;display:flex;gap:8px}.rules b{color:var(--red)}
+
+/* charts */
+.donut{width:150px;height:150px;border-radius:50%;position:relative;flex:none}
+.donut:after{content:"";position:absolute;inset:22px;background:#fff;border-radius:50%}
+.donut span{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center;font-weight:800;font-size:22px;line-height:1.1}
+.donut small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.legend{display:grid;gap:8px;font-size:13px;flex:1}.legend div{display:flex;align-items:center}.legend b{margin-left:auto}
+.funnel{display:grid;gap:10px}
+.fr{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:10px;font-size:13px}
+.track{height:12px;background:var(--red-ll);border-radius:8px;overflow:hidden}
+.fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--red),#e8475f)}
+.fee{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;font-size:12.5px;margin-bottom:9px}
+.fee .track{position:relative;height:10px}.fee>span:last-child{white-space:nowrap}.fee>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fee .fill.open{background:repeating-linear-gradient(45deg,#f3b6c1,#f3b6c1 4px,#f8d3da 4px,#f8d3da 8px)}
+
+/* table */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+td:first-child{white-space:nowrap}
+tr.inv{cursor:pointer}tr.inv:hover td{background:var(--red-ll)}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;flex:none}
+.s{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.s:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-CONFIRMED{background:var(--okbg);color:var(--ok)}.s-DECLINED{background:var(--slatebg);color:var(--slate)}
 .s-ESCALATED{background:var(--warnbg);color:var(--warn)}.s-NO_RESPONSE{background:var(--greybg);color:var(--grey)}
-.s-WAITING,.s-NEW{background:var(--infobg);color:var(--info)}
-.thread{background:var(--bg);border-radius:10px;padding:10px;margin:6px 0}
-.msg{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;white-space:pre-wrap}.msg.in{border-color:var(--info)}.msg.out{border-color:var(--brand2)}
-.msg .meta{font-size:12px;color:var(--muted);white-space:normal}
-.grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px}@media(max-width:860px){.grid2{grid-template-columns:1fr}.hide-sm{display:none}}
-.event{font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line)}
-.esc{border:1px solid var(--warn);background:var(--warnbg);border-radius:10px;padding:10px;margin-bottom:8px}
-.list a{display:block;padding:6px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-.banner{padding:10px 14px;border-radius:10px;margin-bottom:12px}
-a{color:var(--brand2)}
+.s-WAITING,.s-NEW{background:var(--red-l);color:var(--red)}
+.thread{background:var(--bg);border-radius:12px;padding:14px;margin:4px 0 8px;white-space:normal}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;font-size:13px}
+.msg.out{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.in{background:var(--red);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.msg .meta{font-size:11px;opacity:.7;white-space:normal;margin-bottom:3px;font-weight:600}
+.reading{font-size:11.5px;color:var(--muted);margin:6px 0}
+.errors{background:var(--red-l);border:1px solid #f3c4cd;border-radius:14px;padding:16px 18px}
+.errors ul{margin:10px 0 0;padding-left:18px}.errors li{margin:4px 0}
+.warns{background:var(--warnbg);border-radius:12px;padding:10px 14px;margin:0 28px;font-size:12.5px}
+pre.summary{background:#1c1416;color:#fff;border-radius:12px;padding:14px;font:12.5px/1.75 ui-monospace,Menlo,monospace;overflow:auto;margin:0}
+.esc{border:1px solid #f5d29a;background:var(--warnbg);border-radius:12px;padding:12px;margin-bottom:8px;font-size:13px}
+.event{display:grid;grid-template-columns:14px 1fr;gap:8px;font-size:12.5px;padding:6px 0}
+.event i{width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:6px}
+.feed{max-height:340px;overflow:auto}
+.banner{margin:12px 28px 0;padding:10px 14px;border-radius:12px;font-weight:500}
+.ai{background:linear-gradient(90deg,var(--red),#e8475f);color:#fff;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ai .btn{background:#fff;color:var(--red);border:0;font-weight:600}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.mtop{display:none}
+
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr 1fr}.g3 .feecard{grid-column:1/-1}}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}aside{display:none}.mtop{display:flex}
+  .g2,.g3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr);margin:-72px 16px 0}
+  .hero{padding:16px 16px 92px}.wrap{padding:16px 16px 50px}.warns,.banner{margin-left:16px;margin-right:16px}
+  .hide-sm{display:none}.steps{grid-template-columns:1fr}.rules{grid-template-columns:1fr}
+  .donutrow{flex-direction:column}
+  #heroBtns button{padding:6px 10px;font-size:12px;white-space:nowrap}#heroBtns{flex-wrap:wrap}.hero h1{font-size:22px}
+}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>Glowleaf Outreach Desk</h1><div class="sub">Upload the roster once. Hear back once.</div></div>
-  <div class="pills" id="pills"></div>
-</header>
-<main>
-  <div id="banner"></div>
-  <section class="card" id="uploadCard">
-    <h2>New campaign</h2>
-    <div class="drop" id="drop">
-      <div><b>Drop the roster (.xlsx) here</b> or <label style="color:var(--brand2);cursor:pointer;text-decoration:underline">choose a file<input id="file" type="file" accept=".xlsx,.xlsm" hidden></label></div>
-      <div class="muted small" id="fileName">Two sheets: Creators and Invitations. <a href="/api/template">Download the template</a></div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <label class="small">Email mode
-        <select id="mode"><option value="live">Live: send from Gmail, read real replies</option>
-        <option value="sandbox">Sandbox: emails stay in the app, type replies yourself</option></select></label>
-      <button class="primary" id="go" disabled>Check file and send offers</button>
-      <span class="muted small">The whole file is checked first. If anything is wrong, no creator is emailed.</span>
-    </div>
-  </section>
+<div class="app">
+  <aside>
+    <div class="logo"><div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+      <div><b>Glowleaf</b><span>Outreach Desk</span></div></div>
+    <button class="nav on" id="navDash" onclick="showDash()"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+    <button class="nav" id="navNew" onclick="showUpload()"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>New campaign</button>
+    <a class="nav" href="/api/template"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>Roster template</a>
+    <div class="side-h">Recent campaigns</div>
+    <div id="list"><span class="muted small" style="padding:0 10px">Loading…</span></div>
+    <div class="side-foot" id="sideStatus"></div>
+  </aside>
 
-  <div id="view"></div>
+  <main>
+    <div class="hero">
+      <div class="topbar">
+        <span class="mtop" style="font-weight:800;align-items:center;gap:8px">Glowleaf</span>
+        <span id="pills" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+        <span style="margin-left:auto;display:flex;gap:8px" id="heroBtns"><button class="ghost" onclick="showUpload()"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New campaign</button></span>
+      </div>
+      <h1 id="heroTitle">Creator outreach</h1>
+      <p id="heroSub">Upload the roster once. Every creator confirmed or accounted for, inside two hours.</p>
+    </div>
+    <div id="kpis" class="kpis"></div>
+    <div id="banner"></div>
+    <div id="warn"></div>
 
-  <section class="card"><h2>Recent campaigns</h2><div class="list" id="list"><span class="muted">Loading…</span></div></section>
-</main>
+    <section class="wrap" id="uploadWrap">
+      <div class="card">
+        <div class="hd"><h2>Start a campaign</h2><a class="r small" href="/api/template">Download the template</a></div>
+        <div class="steps">
+          <div class="step"><i>1</i><div><b class="small">Choose the roster</b><div class="muted small">Excel, two sheets</div></div></div>
+          <div class="step"><i>2</i><div><b class="small">Every row is checked</b><div class="muted small">Any problem stops it</div></div></div>
+          <div class="step"><i>3</i><div><b class="small">Offers go out</b><div class="muted small">At each standard fee</div></div></div>
+        </div>
+        <label class="drop" id="drop">
+          <input id="file" type="file" accept=".xlsx,.xlsm" hidden>
+          <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></div>
+          <b>Drop the creator roster here</b><div class="muted small">or click to choose a .xlsx file</div>
+          <div class="small" id="fileName" style="margin-top:8px;font-weight:600;color:var(--red)"></div>
+        </label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px">
+          <select id="mode"><option value="live">Live: send from Gmail, read real replies</option>
+            <option value="sandbox">Sandbox: emails stay here, you type the replies</option></select>
+          <button class="primary" id="go" disabled><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Check file and send offers</button>
+          <span class="muted small">If anything in the file is wrong, no creator is emailed.</span>
+        </div>
+        <div class="rules">
+          <div><b>₹</b>Offers each creator's standard fee; agrees up to the approved max</div>
+          <div><b>↺</b>Above max: one counter at the max, then a polite no</div>
+          <div><b>!</b>Exclusivity or ad usage: never agreed or refused, sent to you</div>
+          <div><b>✉</b>One reminder, then no response. One summary when all are closed</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="view" style="padding-top:0"></section>
+  </main>
+</div>
 <script>
 const $=s=>document.querySelector(s);let health={},current=null,timer=null,openRow=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>n==null?'-':'₹'+Number(n).toLocaleString('en-IN');
+const k=n=>n>=1000?'₹'+(n/1000).toFixed(n%1000?1:0)+'k':inr(n);
 const ago=t=>{if(!t)return'';const d=(Date.now()-new Date(t))/60000;return d<1?'just now':d<60?Math.round(d)+' min ago':new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})};
 const LABEL={WAITING:'In conversation',NEW:'Not sent',CONFIRMED:'Confirmed',DECLINED:'Declined',ESCALATED:'Needs you',NO_RESPONSE:'No response'};
+const COLOR={CONFIRMED:'#c8102e',ESCALATED:'#f59e0b',WAITING:'#f4a3b1',DECLINED:'#475569',NO_RESPONSE:'#cbd5e1',NEW:'#f4a3b1'};
+const AVC=['#c8102e','#9e0b22','#e8475f','#7a0819','#b91c1c','#be123c'];
+const initials=n=>(n||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const I={users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',wallet:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+ alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+ reply:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
 async function api(path,opts={}){const r=await fetch(path,opts);let j;try{j=await r.json()}catch(e){j={ok:false,errors:['Unexpected server reply ('+r.status+')']}}return j}
 
 async function loadHealth(){health=await api('/api/health');
-  $('#pills').innerHTML=`<span class="pill">${health.gmail_connected?'Gmail connected':'Gmail not connected'}</span><span class="pill">${health.ai_reader?'AI reader on':'Rule reader'}</span><span class="pill">Reminder ${health.timers?.reminder_after_min} min · close ${health.timers?.give_up_after_min} min later</span>`;
+  $('#pills').innerHTML=`<span class="chip"><span class="dot" style="background:${health.gmail_connected?'#4ade80':'#fca5a5'}"></span>${health.gmail_connected?'Gmail connected':'Sandbox email'}</span><span class="chip">${health.ai_reader?'AI reader on':'Rule reader'}</span>`;
+  $('#sideStatus').innerHTML=`<div><span class="dot" style="background:${health.gmail_connected?'#16a34a':'#f59e0b'}"></span>${health.gmail_connected?'Gmail connected':'Gmail not connected'}</div><div><span class="dot" style="background:${health.ai_reader?'#16a34a':'#f59e0b'}"></span>${health.ai_reader?'AI reads replies':'Rule reader'}</div><div><span class="dot" style="background:var(--red)"></span>Reminder ${health.timers?.reminder_after_min} min · close ${health.timers?.give_up_after_min} min later</div>`;
   $('#mode').value=health.default_mode||'sandbox';
   if(!health.gmail_connected){$('#mode').querySelector('[value=live]').disabled=true}
   const p=new URLSearchParams(location.search);
@@ -94,59 +225,97 @@ function pick(f){picked=f;$('#fileName').textContent=f?`${f.name} · ${(f.size/1
 $('#file').onchange=e=>pick(e.target.files[0]);
 const drop=$('#drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');pick(e.dataTransfer.files[0])};
-$('#go').onclick=async()=>{if(!picked)return;$('#go').disabled=true;$('#go').textContent='Checking and sending…';
+$('#go').onclick=async()=>{if(!picked)return;const g=$('#go');g.disabled=true;const html=g.innerHTML;g.textContent='Checking and sending…';
   const fd=new FormData();fd.append('file',picked);fd.append('mode',$('#mode').value);
-  const out=await api('/api/upload',{method:'POST',body:fd});$('#go').textContent='Check file and send offers';$('#go').disabled=false;
+  const out=await api('/api/upload',{method:'POST',body:fd});g.innerHTML=html;g.disabled=false;
   if(out.id){history.replaceState(null,'','?c='+out.id)}render(out);loadList()};
 
+function showUpload(){$('#uploadWrap').style.display='';$('#navNew').classList.add('on');$('#navDash').classList.remove('on');
+  if(!current){heroDefault()}scrollTo({top:$('#uploadWrap').offsetTop-20,behavior:'smooth'})}
+function showDash(){if(current){$('#uploadWrap').style.display='none'}$('#navDash').classList.add('on');$('#navNew').classList.remove('on');scrollTo({top:0,behavior:'smooth'})}
+function heroDefault(){$('#heroTitle').textContent='Creator outreach';$('#heroSub').textContent='Upload the roster once. Every creator confirmed or accounted for, inside two hours.';
+  $('#kpis').innerHTML=[['users','Upload','A roster to begin'],['check','Negotiate','Within approved fees'],['alert','Escalate','Anything off-brief'],['reply','Chase once','Then close it'],['clock','Report','One summary, under 2 h']]
+  .map(([i,v,l])=>`<div class="kpi"><div class="ic">${icon(i)}</div><div class="v" style="font-size:18px">${v}</div><div class="l">${l}</div></div>`).join('');$('#warn').innerHTML=''}
+
 function render(c){current=c;clearTimeout(timer);
-  if(!c||c.ok===false&&c.status!=='rejected'&&!c.id){$('#view').innerHTML=`<div class="card errors"><b>Something went wrong.</b><ul>${(c?.errors||[]).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;return}
+  if(!c||c.ok===false&&c.status!=='rejected'&&!c.id){$('#view').innerHTML=`<div class="errors"><b>Something went wrong.</b><ul>${(c?.errors||[]).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;return}
+  document.querySelectorAll('.camp').forEach(a=>a.classList.toggle('on',a.dataset.id===c.id));
   if(c.status==='rejected'){
-    $('#view').innerHTML=`<section class="card"><h2>${esc(c.file_name||'Upload')} was not used</h2><div class="errors"><b>Nobody was emailed.</b> Fix ${c.errors.length===1?'this problem':'these '+c.errors.length+' problems'} and upload again.${c.managers?.length?` The same list was emailed to ${esc(c.managers.join(', '))}.`:''}<ul>${c.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div></section>`;return}
-  const n=c.invites.length,cnt=s=>c.invites.filter(i=>i.state===s).length,closed=n-cnt('WAITING')-cnt('NEW');
-  const spend=c.invites.reduce((a,i)=>a+(i.state==='CONFIRMED'?i.final_fee:0),0);
-  const escs=c.invites.filter(i=>i.state==='ESCALATED');
+    $('#heroTitle').textContent='Roster not used';$('#heroSub').textContent=(c.file_name||'Upload')+' · nobody was emailed';
+    $('#kpis').innerHTML=`<div class="kpi"><div class="ic">${icon('alert')}</div><div class="v">${c.errors.length}</div><div class="l">problem${c.errors.length===1?'':'s'} to fix</div></div><div class="kpi"><div class="ic">${icon('reply')}</div><div class="v">0</div><div class="l">creators emailed</div></div>`;
+    $('#warn').innerHTML='';$('#uploadWrap').style.display='';
+    $('#view').innerHTML=`<div class="errors" style="margin-top:16px"><b>Nobody was emailed.</b> Fix ${c.errors.length===1?'this problem':'these '+c.errors.length+' problems'} and upload again.${c.managers?.length?` The same list was emailed to ${esc(c.managers.join(', '))}.`:''}<ul>${c.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;return}
+  $('#uploadWrap').style.display='none';$('#navDash').classList.add('on');$('#navNew').classList.remove('on');
+  const inv=c.invites,n=inv.length,cnt=s=>inv.filter(i=>i.state===s).length,closed=n-cnt('WAITING')-cnt('NEW');
+  const conf=inv.filter(i=>i.state==='CONFIRMED'),spend=conf.reduce((a,i)=>a+i.final_fee,0),ceil=conf.reduce((a,i)=>a+i.max_fee,0);
+  const replied=inv.filter(i=>(i.history||[]).some(h=>h.dir==='in')).length;
+  const negotiated=inv.filter(i=>i.countered||(i.readings||[]).some(r=>r.intent==='counter')).length;
+  const t0=inv[0]||{};
+  $('#heroTitle').textContent=t0.campaign||'Campaign';
+  $('#heroSub').innerHTML=`${esc(t0.product||'')} · ${esc(t0.deliverables||'')} · post by ${esc(t0.posting_deadline||'')} · reporting to ${esc(c.managers.join(', '))}`;
+  $('#pills').innerHTML=baseChips()+`<span class="chip">${c.status==='done'?'Done, summary sent':'Running · '+esc(c.mode)}</span>`;
+  $('#heroBtns').innerHTML=`${c.mode==='sandbox'&&c.status==='running'?`<button class="ghost" onclick="advance(${health.timers?.reminder_after_min||40})">${icon('clock')}Skip ahead ${health.timers?.reminder_after_min||40} min</button>`:''}<button class="ghost" onclick="refresh()">Refresh</button><button class="ghost" onclick="showUpload()"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New campaign</button>`;
+  $('#kpis').innerHTML=[
+    ['users',`${closed}/${n}`,'accounted for',c.status==='done'?'All closed':`${cnt('WAITING')} still talking`],
+    ['check',cnt('CONFIRMED'),'deals confirmed',n?Math.round(cnt('CONFIRMED')/n*100)+'% conversion':''],
+    ['wallet',inr(spend),'committed spend',ceil?inr(ceil-spend)+' under approved max':'Never above the max'],
+    ['alert',cnt('ESCALATED'),'need your decision',cnt('ESCALATED')?'Off-brief asks':'Nothing waiting'],
+    ['reply',n?Math.round(replied/n*100)+'%':'0%','reply rate',`${replied} of ${n} replied`]]
+    .map(([i,v,l,t])=>`<div class="kpi"><div class="ic">${icon(i)}</div><div class="v">${v}</div><div class="l">${l}</div><div class="t" style="color:${i==='alert'&&cnt('ESCALATED')?'var(--warn)':'var(--ok)'}">${esc(t)}</div></div>`).join('');
+  $('#warn').innerHTML=c.warnings?.length?`<div class="warns" style="margin-top:14px">${c.warnings.map(esc).join('<br>')}</div>`:'';
+  let acc=0;const order=['CONFIRMED','ESCALATED','WAITING','DECLINED','NO_RESPONSE'];
+  const stops=order.map(s=>{const p=n?cnt(s)/n*100:0;const seg=`${COLOR[s]} ${acc}% ${acc+p}%`;acc+=p;return seg}).join(',');
+  const fbar=(l,v)=>`<div class="fr"><span>${l}</span><div class="track"><div class="fill" style="width:${n?v/n*100:0}%"></div></div><b>${v}</b></div>`;
   $('#view').innerHTML=`
-  <section class="card"><div class="row"><h2 style="margin:0">${esc(c.invites[0]?.campaign||'Campaign')}</h2>
-    <span class="s ${c.status==='done'?'s-CONFIRMED':'s-WAITING'}">${c.status==='done'?'Done, summary sent':'Running'}</span>
-    <span class="muted small">${esc(c.mode)} mode · ${esc(c.file_name)} · started ${ago(c.launched_at)}${c.mode==='sandbox'&&c.clock_offset_min?` · clock +${c.clock_offset_min} min`:''}</span>
-    <span style="margin-left:auto" class="row">${c.mode==='sandbox'&&c.status==='running'?`<button onclick="advance(${health.timers?.reminder_after_min||40})">Skip ahead ${health.timers?.reminder_after_min||40} min</button>`:''}<button onclick="refresh()">Refresh</button></span></div>
-    ${c.warnings?.length?`<div class="warns small">${c.warnings.map(esc).join('<br>')}</div>`:''}
-    <div class="stats" style="margin-top:12px">
-      <div class="stat"><b>${closed}/${n}</b><span class="muted small">accounted for</span></div>
-      <div class="stat"><b>${cnt('CONFIRMED')}</b><span class="muted small">confirmed · ${inr(spend)}</span></div>
-      <div class="stat"><b>${cnt('ESCALATED')}</b><span class="muted small">need your decision</span></div>
-      <div class="stat"><b>${cnt('DECLINED')}</b><span class="muted small">declined</span></div>
-      <div class="stat"><b>${cnt('NO_RESPONSE')}</b><span class="muted small">no response</span></div>
-      <div class="stat"><b>${cnt('WAITING')}</b><span class="muted small">still talking</span></div></div></section>
-  <div class="grid2"><div>
-  <section class="card"><h2>Creators</h2><table><thead><tr><th>Invite</th><th>Creator</th><th>Status</th><th class="hide-sm">Fee range</th><th>Fee</th><th class="hide-sm">Where it stands</th></tr></thead><tbody>
-  ${c.invites.map(i=>`<tr class="inv" onclick="toggle('${i.invite_id}')"><td><b>${esc(i.invite_id)}</b></td><td>${esc(i.name)}<div class="muted small">${esc(i.niche)}</div></td>
-   <td><span class="s s-${i.state}">${LABEL[i.state]||i.state}</span></td><td class="hide-sm small">${inr(i.standard_fee)} to ${inr(i.max_fee)}</td>
-   <td>${i.state==='CONFIRMED'?'<b>'+inr(i.final_fee)+'</b>':inr(i.on_table)+'<div class="muted small">on the table</div>'}</td>
-   <td class="hide-sm small">${esc(i.note||waitText(i,c))}</td></tr>
-   <tr id="d-${i.invite_id}" style="display:${openRow===i.invite_id?'table-row':'none'}"><td colspan="6">${detail(i,c)}</td></tr>`).join('')}
-  </tbody></table></section></div><div>
-  <section class="card"><div class="row"><h2 style="margin:0">Summary</h2><button style="margin-left:auto" onclick="navigator.clipboard.writeText(current.summary)">Copy</button></div>
-   <p class="muted small">${c.status==='done'?'Emailed to '+esc(c.managers.join(', '))+' as "Creator outreach summary".':'Emailed automatically once every invitation is closed.'}</p><pre class="summary">${esc(c.summary)}</pre></section>
-  <section class="card"><h2>Your decisions</h2>${escs.length?escs.map(i=>`<div class="esc"><b>${esc(i.invite_id)} · ${esc(i.name)}</b><div class="small">${esc(i.note)}</div><div class="small muted">Emailed to you as ESCALATION [${esc(i.invite_id)}]. Reply to ${esc(i.email)} directly.</div></div>`).join(''):'<span class="muted small">Nothing waiting. Exclusivity, ad usage and other off-brief asks land here and in your inbox.</span>'}</section>
-  <section class="card"><h2>Activity</h2>${c.events.slice().reverse().slice(0,40).map(e=>`<div class="event"><b>${esc(e.invite_id)}</b> ${esc(e.text)} <span class="muted">${ago(e.at)}</span></div>`).join('')}</section>
-  </div></div>`;
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><div class="hd"><h2>Outcomes</h2><span class="r muted small">${closed} of ${n} closed</span></div>
+      <div class="donutrow" style="display:flex;gap:18px;align-items:center"><div class="donut" style="background:conic-gradient(${stops})"><span><div>${n}<small>creators</small></div></span></div>
+      <div class="legend">${order.map(s=>`<div><span class="dot" style="background:${COLOR[s]}"></span>${LABEL[s]}<b>${cnt(s)}</b></div>`).join('')}</div></div></div>
+    <div class="card"><div class="hd"><h2>Outreach funnel</h2><span class="r muted small">${c.outbox.length} emails</span></div>
+      <div class="funnel">${fbar('Invited',n)}${fbar('Replied',replied)}${fbar('Negotiated',negotiated)}${fbar('Confirmed',cnt('CONFIRMED'))}</div></div>
+    <div class="card feecard"><div class="hd"><h2>Fee vs approved max</h2><span class="r muted small">solid = agreed</span></div>
+      ${inv.slice().sort((a,b)=>b.max_fee-a.max_fee).map(i=>{const f=i.state==='CONFIRMED'?i.final_fee:i.on_table;return `<div class="fee"><span>${esc(i.name)}</span><div class="track"><div class="fill ${i.state==='CONFIRMED'?'':'open'}" style="width:${Math.min(100,f/i.max_fee*100)}%"></div></div><span class="small"><b>${k(f)}</b> / ${k(i.max_fee)}</span></div>`}).join('')}</div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="hd"><h2>Creators</h2><span class="r muted small">Click a row to see the thread${c.status==='running'?' and reply as the creator':''}</span></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Creator</th><th>Status</th><th class="hide-sm">Fee range</th><th>Fee</th><th class="hide-sm">Where it stands</th></tr></thead><tbody>
+      ${inv.map((i,x)=>`<tr class="inv" onclick="toggle('${i.invite_id}')"><td><div class="who"><div class="av" style="background:${AVC[x%AVC.length]}">${initials(i.name)}</div><div><b>${esc(i.name)}</b><div class="muted small">${esc(i.invite_id)} · ${esc(i.niche)}</div></div></div></td>
+       <td><span class="s s-${i.state}">${LABEL[i.state]||i.state}</span></td><td class="hide-sm small">${k(i.standard_fee)} – ${k(i.max_fee)}</td>
+       <td>${i.state==='CONFIRMED'?'<b>'+inr(i.final_fee)+'</b><div class="muted small">agreed</div>':inr(i.on_table)+'<div class="muted small">on the table</div>'}</td>
+       <td class="hide-sm small">${esc(i.note||waitText(i))}</td></tr>
+       <tr id="d-${i.invite_id}" style="display:${openRow===i.invite_id?'table-row':'none'}"><td colspan="5">${detail(i)}</td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="hd"><h2>Summary</h2><button class="r" onclick="navigator.clipboard.writeText(current.summary)">Copy</button></div>
+        <p class="muted small" style="margin:-6px 0 10px">${c.status==='done'?'Emailed to '+esc(c.managers.join(', '))+' as “Creator outreach summary”.':'Emailed automatically once every invitation is closed.'}</p><pre class="summary">${esc(c.summary)}</pre></div>
+      <div class="card"><div class="hd"><h2>Your decisions</h2><span class="r s ${cnt('ESCALATED')?'s-ESCALATED':'s-CONFIRMED'}">${cnt('ESCALATED')?cnt('ESCALATED')+' waiting':'All clear'}</span></div>
+        ${inv.filter(i=>i.state==='ESCALATED').map(i=>`<div class="esc"><b>${esc(i.invite_id)} · ${esc(i.name)}</b><div>${esc(i.note)}</div><div class="small muted">Emailed to you as ESCALATION [${esc(i.invite_id)}]. Reply to ${esc(i.email)} directly.</div></div>`).join('')||'<span class="muted small">Exclusivity, ad usage and other off-brief asks land here and in your inbox.</span>'}</div>
+      <div class="card"><div class="hd"><h2>Live activity</h2><span class="r muted small">${c.events.length} events</span></div><div class="feed">
+        ${c.events.slice().reverse().slice(0,60).map(e=>`<div class="event"><i></i><div><b>${esc(e.invite_id)}</b> ${esc(e.text)}<div class="muted small">${ago(e.at)}</div></div></div>`).join('')}</div></div>
+    </div>
+  </div>
+  <div class="ai" style="margin-top:16px">${icon('check')}<b>How replies are read</b><span style="opacity:.9">${health.ai_reader?'Gemini reads each reply; code checks every reading and makes every decision.':'Keyword rules read each reply; code makes every decision.'} Fees above the approved max are never offered.</span></div>`;
   if(c.status==='running')timer=setTimeout(refresh,15000)}
 
-function waitText(i,c){if(i.state!=='WAITING')return'';return {offer:'Offer sent, waiting',counter:'Offered the max once, waiting',clarification:'Asked to clarify, waiting'}[i.waiting_for]+(i.reminded_count?' (reminded)':'')}
-function detail(i,c){return `<div class="thread"><div class="small muted">${esc(i.email)} · ${esc(i.product)} · ${esc(i.deliverables)} · post by ${esc(i.posting_deadline)}</div>
-  ${(i.history||[]).map(h=>`<div class="msg ${h.dir}"><div class="meta">${h.dir==='in'?'Creator replied':esc(h.kind)+' → '+esc(h.to)} · ${ago(h.at)}${h.subject?' · '+esc(h.subject):''}</div>${esc(h.text)}</div>`).join('')}
-  ${(i.readings||[]).length?`<div class="small muted">Read as: ${i.readings.map(r=>esc(r.intent)+(r.fee?' '+inr(r.fee):'')+(r.terms?.length?' + '+r.terms.map(t=>esc(t.type)).join(', '):'')+' ('+esc(r.source)+')').join(' → ')}</div>`:''}
-  ${i.state==='WAITING'?`<div style="margin-top:8px"><textarea id="r-${i.invite_id}" placeholder="Type what ${esc(i.name.split(' ')[0])} writes back (for testing without real email)…"></textarea>
-  <button class="primary" onclick="sendReply('${i.invite_id}')">Reply as ${esc(i.name.split(' ')[0])}</button></div>`:''}</div>`}
+function waitText(i){if(i.state!=='WAITING')return'';return ({offer:'Offer sent, waiting',counter:'Offered the max once, waiting',clarification:'Asked to clarify, waiting'}[i.waiting_for]||'Waiting')+(i.reminded_count?' (reminded)':'')}
+function detail(i){return `<div class="thread"><div class="small muted">${esc(i.email)} · ${esc(i.product)} · ${esc(i.deliverables)} · post by ${esc(i.posting_deadline)}</div>
+  ${(i.history||[]).map(h=>`<div class="msg ${h.dir}"><div class="meta">${h.dir==='in'?esc(i.name.split(' ')[0])+' replied':esc(h.kind)+' → '+esc(h.to)} · ${ago(h.at)}</div>${h.subject?`<div style="font-weight:600;margin-bottom:4px">${esc(h.subject)}</div>`:''}${esc(h.text)}</div>`).join('')}
+  ${(i.readings||[]).length?`<div class="reading">Read as: ${i.readings.map(r=>esc(r.intent)+(r.fee?' '+inr(r.fee):'')+(r.terms?.length?' + '+r.terms.map(t=>esc(t.type)).join(', '):'')+' ('+esc(r.source)+')').join(' → ')}</div>`:''}
+  ${i.state==='WAITING'?`<div style="margin-top:10px;display:grid;gap:8px;justify-items:start"><textarea id="r-${i.invite_id}" placeholder="Type what ${esc(i.name.split(' ')[0])} writes back (for testing without real email)…" onclick="event.stopPropagation()"></textarea>
+  <button class="primary" onclick="event.stopPropagation();sendReply('${i.invite_id}')">Reply as ${esc(i.name.split(' ')[0])}</button></div>`:''}</div>`}
 function toggle(id){openRow=openRow===id?null:id;document.querySelectorAll('[id^="d-"]').forEach(r=>r.style.display=r.id==='d-'+openRow?'table-row':'none')}
-async function sendReply(id){const t=$('#r-'+id).value.trim();if(!t)return;render(await api(`/api/campaigns/${current.id}/reply`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_id:id,text:t})}))}
-async function advance(m){render(await api(`/api/campaigns/${current.id}/advance`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({minutes:m})}))}
-async function refresh(){if(current?.id)render(await api('/api/campaigns/'+current.id))}
-async function openC(id){history.replaceState(null,'','?c='+id);openRow=null;render(await api('/api/campaigns/'+id));scrollTo({top:$('#view').offsetTop-10,behavior:'smooth'})}
-async function loadList(){const j=await api('/api/campaigns');$('#list').innerHTML=(j.campaigns||[]).length?j.campaigns.map(c=>`<a href="?c=${c.id}" onclick="event.preventDefault();openC('${c.id}')"><b>${esc(c.file_name||c.id)}</b> <span class="s ${c.status==='rejected'?'s-DECLINED':c.status==='done'?'s-CONFIRMED':'s-WAITING'}">${c.status}</span> <span class="muted small">${c.invites} invitation(s) · ${ago(c.created_at)}</span></a>`).join(''):'<span class="muted">No campaigns yet. Upload a roster to start.</span>'}
-loadHealth();loadList();const q=new URLSearchParams(location.search).get('c');if(q)openC(q);
+async function sendReply(id){const t=$('#r-'+id).value.trim();if(!t)return;await loadHealthChips();render(await api(`/api/campaigns/${current.id}/reply`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_id:id,text:t})}))}
+async function advance(m){await loadHealthChips();render(await api(`/api/campaigns/${current.id}/advance`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({minutes:m})}))}
+function baseChips(){return `<span class="chip"><span class="dot" style="background:${health.gmail_connected?'#4ade80':'#fca5a5'}"></span>${health.gmail_connected?'Gmail connected':'Sandbox email'}</span><span class="chip">${health.ai_reader?'AI reader on':'Rule reader'}</span>`}
+async function loadHealthChips(){}
+async function refresh(){if(current?.id){await loadHealthChips();render(await api('/api/campaigns/'+current.id))}}
+async function openC(id){history.replaceState(null,'','?c='+id);openRow=null;await loadHealthChips();render(await api('/api/campaigns/'+id));scrollTo({top:0,behavior:'smooth'})}
+async function loadList(){const j=await api('/api/campaigns');const cs=j.campaigns||[];
+  $('#list').innerHTML=cs.length?cs.slice(0,12).map(c=>{const lines=(c.summary||'').split('\n').filter(Boolean);const by=s=>lines.filter(l=>l.includes('| '+s+' |')).length;const tot=lines.length||1;
+    const seg=c.status==='rejected'?`<span style="width:100%;background:#475569"></span>`:['CONFIRMED','ESCALATED','DECLINED','NO_RESPONSE','PENDING'].map(s=>`<span style="width:${by(s)/tot*100}%;background:${COLOR[s]||'#f4a3b1'}"></span>`).join('');
+    return `<a class="camp${current&&current.id===c.id?' on':''}" data-id="${c.id}" href="?c=${c.id}" onclick="event.preventDefault();openC('${c.id}')"><b>${esc(c.file_name||c.id)}</b><small>${c.status==='rejected'?'rejected':c.invites+' creators · '+c.status} · ${ago(c.created_at)}</small><div class="bar">${seg}</div></a>`}).join('')
+    :'<span class="muted small" style="padding:0 10px">No campaigns yet.</span>'}
+heroDefault();loadHealth().then(()=>{const q=new URLSearchParams(location.search).get('c');if(q)openC(q)});loadList();
 </script>
 </body>
 </html>
