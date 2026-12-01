@@ -80,8 +80,8 @@ Without any keys it runs in sandbox mode with files under `data/`. Sample roster
 1. Supabase: run `supabase_schema.sql`; set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 2. Google Cloud: an OAuth client (Web), Gmail API enabled, redirect `https://<app>/api/google/callback`; set
    `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Publish the consent screen (in "Testing", tokens expire after 7 days).
-3. Set `LLM_API_KEY` (Gemini), `OPERATOR_KEY`, `CRON_SECRET`, `PUBLIC_URL`.
+3. Set `LLM_API_KEY` (Gemini), `OPERATOR_KEY`, `PUBLIC_URL` (and `SUPABASE_TABLE` / `COLLECTION_PREFIX` to share an existing table).
 4. Open `https://<app>/api/google/connect?key=<OPERATOR_KEY>` once to connect the sending Gmail.
-5. `.github/workflows/tick.yml` calls `/api/cron/tick` every 5 minutes (set `CRON_SECRET` only if you also send it from the workflow).
+5. `.github/workflows/tick.yml` calls `/api/cron/tick` every 5 minutes. The tick is open on purpose: it is safe to repeat.
 
 See `docs/lessons.md` for what we learned from reviewing another build.

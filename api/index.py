@@ -1,7 +1,7 @@
 """HTTP API + the one-page app. Vercel runs this file as a single Python function.
 
 Open (no login, as the brief requires for grading): upload, view, reply-as-creator, tick, summary.
-Operator-only (OPERATOR_KEY): connecting / disconnecting Gmail. Cron: CRON_SECRET bearer if set.
+Operator-only (OPERATOR_KEY): connecting / disconnecting Gmail. The cron tick is open (safe to repeat).
 """
 from __future__ import annotations
 
@@ -154,12 +154,9 @@ def summary(cid: str):
 
 # ---------------------------------------------------------------- cron (GitHub Actions every 5 min + Vercel daily)
 @app.api_route("/api/cron/tick", methods=["GET", "POST"])
-def cron(request: Request):
-    secret = config.secret("CRON_SECRET")
-    if secret:
-        got = request.headers.get("authorization", "").replace("Bearer ", "") or request.query_params.get("key", "")
-        if not hmac.compare_digest(got, secret):
-            raise HTTPException(401, "bad cron secret")
+def cron():
+    # Open on purpose: a tick only moves running campaigns forward, under a per-campaign lease, and every email
+    # has its own once-only guard, so an extra call can never send anything twice.
     return {"ok": True, "ticked": engine.tick_all()}
 
 
