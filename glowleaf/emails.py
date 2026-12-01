@@ -1,7 +1,7 @@
 """Every email the system sends, as fixed templates. Code fills them; the LLM never writes an email,
 so no email can promise a fee, a right or a date the rules didn't allow.
 
-Creator emails always use the subject "[INV-001] ..." (no "Re:") so the thread is easy to find.
+Creator emails always carry the invite ID in the subject ("... - [INV-001]", or "[INV-001] ..." with SUBJECT_ID_FIRST=1).
 Escalations use exactly "ESCALATION [INV-004]" and the wrap-up uses exactly "Creator outreach summary", as the brief asks.
 """
 from __future__ import annotations
@@ -37,7 +37,10 @@ def first_name(inv: dict) -> str:
 
 
 def creator_subject(inv: dict) -> str:
-    return f"[{inv['invite_id']}] {config.BRAND} x {inv['campaign']}: paid collaboration for {inv['product']}"
+    """Same subject on every email in the thread, so creator and manager can find it by the invite ID."""
+    text = f"Glowleaf collaboration for {inv['product']}"
+    tag = f"[{inv['invite_id']}]"
+    return f"{tag} {text}" if config.SUBJECT_ID_FIRST else f"{text} - {tag}"
 
 
 def _brief(inv: dict) -> str:

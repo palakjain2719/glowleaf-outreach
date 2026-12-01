@@ -91,8 +91,8 @@ def _send(c: dict, mailer, at: dt.datetime, to: str, subject: str, body: str, ki
         if inv is not None and to == inv["email"]:
             if suppressed(to) or inv.get("opted_out"):
                 raise emails.SendBlocked(f"{to} asked not to be emailed")
-            if not subject.startswith(f"[{inv['invite_id']}]"):
-                raise emails.SendBlocked("creator email subject must start with the invite ID")
+            if f"[{inv['invite_id']}]" not in subject:
+                raise emails.SendBlocked("creator email subject must carry the invite ID")
             if fee is not None and fee > inv["max_fee"]:
                 raise emails.SendBlocked(f"fee {fee} is above the approved max {inv['max_fee']}")
             if kind == "reminder" and inv.get("reminded_count", 0) >= 1:

@@ -27,7 +27,8 @@ INV-006 | NO_RESPONSE | -
 | "Don't email me" | Never emails them again, in this or any later campaign | DECLINED |
 | Silent | One reminder after 40 min, closed 40 min later; hard stop at 115 min | NO_RESPONSE |
 
-Every creator email's subject starts with `[INV-xxx]`. Escalations use exactly `ESCALATION [INV-xxx]`; the wrap-up uses
+Every creator email's subject carries the invite ID: `Glowleaf collaboration for <product> - [INV-xxx]` (set
+`SUBJECT_ID_FIRST=1` for `[INV-xxx] Glowleaf collaboration for <product>`, the brief's ID-first format). Escalations use exactly `ESCALATION [INV-xxx]`; the wrap-up uses
 exactly `Creator outreach summary`, one line per invitation.
 
 **Bad file** (missing sheet or column, creator not on the list, creator with no or invalid email, invitation with no

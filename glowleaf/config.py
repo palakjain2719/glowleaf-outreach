@@ -27,6 +27,10 @@ HARD_STOP_MIN = int(os.environ.get("HARD_STOP_MIN") or 115)
 # ---------------------------------------------------------------- summary statuses (exact strings from the brief)
 CONFIRMED, DECLINED, NO_RESPONSE, ESCALATED = "CONFIRMED", "DECLINED", "NO_RESPONSE", "ESCALATED"
 SUMMARY_SUBJECT = "Creator outreach summary"
+# Creator email subject. Default (chosen by the brand): "Glowleaf collaboration for <product> - [INV-001]".
+# The brief asks for subjects that START with "[INV-001]"; set SUBJECT_ID_FIRST=1 to switch to
+# "[INV-001] Glowleaf collaboration for <product>" without a code change.
+SUBJECT_ID_FIRST = (os.environ.get("SUBJECT_ID_FIRST") or "").strip().lower() in ("1", "true", "yes")
 
 # ---------------------------------------------------------------- off-brief asks that only the manager can decide
 # If the brief (deliverables text) already mentions the topic, the ask is covered and is not escalated.
