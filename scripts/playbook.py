@@ -99,7 +99,7 @@ def to_md(results):
         read = " → ".join(((s.get("read_as") or {}).get("intent") or "–") + (f" {s['read_as']['fee']}" if (s.get('read_as') or {}).get('fee') else "")
                           + (" + " + ", ".join(t["type"] for t in s["read_as"]["terms"]) if (s.get("read_as") or {}).get("terms") else "")
                           for s in r["steps"] if s.get("read_as"))
-        lines.append(f"| {n} | {said} | {read or '–'} | {WHAT.get(r['name'], '')} | `{r['summary']}` |")
+        lines.append(f"| {n} | {said} | {read or '–'} | {WHAT.get(r['name'], '')} | `{r['summary'].replace('|', chr(92) + '|')}` |")
     lines += ["", "## The emails, word for word", ""]
     seen = set()
     for r in results:

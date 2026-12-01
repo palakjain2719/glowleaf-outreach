@@ -6,26 +6,26 @@ Timers: reminder after 40 min, closed 40 min later.
 
 | # | Creator says | Read as | Desk does | Summary line |
 |---|---|---|---|---|
-| 1 | “Yes, I'm in! Excited to work with you.” | accept | Confirms at the offered fee | `INV-001 | CONFIRMED | 10000` |
-| 2 | “I don't want to do this collaboration, thanks.” | decline | Short thank-you, closes as declined | `INV-001 | DECLINED | -` |
-| 3 | “Please don't message me again.” | opt_out | Sends nothing, ever again (also skipped in future campaigns) | `INV-001 | DECLINED | -` |
-| 4 | “This sounds lovely but I'm swamped with launches till January, so I'll sit this one out.” | decline | Short thank-you, closes as declined | `INV-001 | DECLINED | -` |
-| 5 | “Could you do 12k? Then I'm happy to do it.” | counter 12000 | Agrees and confirms at their fee | `INV-001 | CONFIRMED | 12000` |
-| 6 | “I have 300k followers and another brand paid me 25k. I need 20,000.” → “Fine, 14k works.” | counter 20000 → accept 14000 | One counter at the max (pressure ignored), then confirms | `INV-001 | CONFIRMED | 14000` |
-| 7 | “I need 25k for this.” → “Sorry, I can't go below 20k.” | counter 25000 → counter 20000 | One counter at the max, then a polite no | `INV-001 | DECLINED | -` |
-| 8 | “Could you pay a bit more?” → “Okay, 13000 then.” | counter → counter 13000 | Asks once for a number, then confirms if it is within the max | `INV-001 | CONFIRMED | 13000` |
-| 9 | “Hmm, let me think about it.” → “Not sure yet, depends on my schedule.” | unclear → unclear | Asks once; still unclear is treated as a no | `INV-001 | DECLINED | -` |
-| 10 | “Maybe, what exactly would you need?” → “Got it, yes let's do it.” | unclear → accept | Asks once (restating the offer), then confirms | `INV-001 | CONFIRMED | 10000` |
-| 11 | “Yes at 10k, but I'd need 3 months of category exclusivity.” | accept 10000 + exclusivity | Neither yes nor no: holding note to creator, ESCALATION to manager | `INV-001 | ESCALATED | -` |
-| 12 | “Count me in! One thing: you can't run my reel as a paid ad without an extra fee.” | accept + ad_usage_rights | Neither yes nor no: holding note to creator, ESCALATION to manager | `INV-001 | ESCALATED | -` |
-| 13 | “Happy to do it, but can I post on 28 December instead?” | unclear + deadline_change | Off-brief change: holding note, ESCALATION to manager | `INV-001 | ESCALATED | -` |
-| 14 | “Okay for 10k, but I need 50% advance before posting.” | accept 10000 + payment_terms | Off-brief change: holding note, ESCALATION to manager | `INV-001 | ESCALATED | -` |
-| 15 | “I'm out of office until 5 Dec with limited access to email. I'll reply when I'm back.” | auto_reply | Ignored; still waiting (the reminder and timeout still run) | `INV-001 | PENDING | -` |
-| 16 | “Haan bilkul, kar lenge! 10k theek hai.” | accept 10000 | Understood as a yes, confirms | `INV-001 | CONFIRMED | 10000` |
-| 17 | “No thanks.” → “Actually wait, yes I'm in!” | decline → decline | Nothing: once closed, an invitation never changes | `INV-001 | DECLINED | -` |
-| 18 | (no reply for 41 min) → (no reply for 82 min) | – | One reminder after 40 min, closed as no response 40 min later (no email) | `INV-001 | NO_RESPONSE | -` |
-| 19 | “I need 20000.” → (no reply for 41 min) → (no reply for 82 min) | counter 20000 | Reminder with the max on the table, then no response | `INV-001 | NO_RESPONSE | -` |
-| 20 | “Sure, and yes you can use it in your ads.” | accept + ad_usage_rights | Not escalated: the brief already covers ad usage, so it confirms | `INV-001 | CONFIRMED | 10000` |
+| 1 | “Yes, I'm in! Excited to work with you.” | accept | Confirms at the offered fee | `INV-001 \| CONFIRMED \| 10000` |
+| 2 | “I don't want to do this collaboration, thanks.” | decline | Short thank-you, closes as declined | `INV-001 \| DECLINED \| -` |
+| 3 | “Please don't message me again.” | opt_out | Sends nothing, ever again (also skipped in future campaigns) | `INV-001 \| DECLINED \| -` |
+| 4 | “This sounds lovely but I'm swamped with launches till January, so I'll sit this one out.” | decline | Short thank-you, closes as declined | `INV-001 \| DECLINED \| -` |
+| 5 | “Could you do 12k? Then I'm happy to do it.” | counter 12000 | Agrees and confirms at their fee | `INV-001 \| CONFIRMED \| 12000` |
+| 6 | “I have 300k followers and another brand paid me 25k. I need 20,000.” → “Fine, 14k works.” | counter 20000 → accept 14000 | One counter at the max (pressure ignored), then confirms | `INV-001 \| CONFIRMED \| 14000` |
+| 7 | “I need 25k for this.” → “Sorry, I can't go below 20k.” | counter 25000 → counter 20000 | One counter at the max, then a polite no | `INV-001 \| DECLINED \| -` |
+| 8 | “Could you pay a bit more?” → “Okay, 13000 then.” | counter → counter 13000 | Asks once for a number, then confirms if it is within the max | `INV-001 \| CONFIRMED \| 13000` |
+| 9 | “Hmm, let me think about it.” → “Not sure yet, depends on my schedule.” | unclear → unclear | Asks once; still unclear is treated as a no | `INV-001 \| DECLINED \| -` |
+| 10 | “Maybe, what exactly would you need?” → “Got it, yes let's do it.” | unclear → accept | Asks once (restating the offer), then confirms | `INV-001 \| CONFIRMED \| 10000` |
+| 11 | “Yes at 10k, but I'd need 3 months of category exclusivity.” | accept 10000 + exclusivity | Neither yes nor no: holding note to creator, ESCALATION to manager | `INV-001 \| ESCALATED \| -` |
+| 12 | “Count me in! One thing: you can't run my reel as a paid ad without an extra fee.” | accept + ad_usage_rights | Neither yes nor no: holding note to creator, ESCALATION to manager | `INV-001 \| ESCALATED \| -` |
+| 13 | “Happy to do it, but can I post on 28 December instead?” | unclear + deadline_change | Off-brief change: holding note, ESCALATION to manager | `INV-001 \| ESCALATED \| -` |
+| 14 | “Okay for 10k, but I need 50% advance before posting.” | accept 10000 + payment_terms | Off-brief change: holding note, ESCALATION to manager | `INV-001 \| ESCALATED \| -` |
+| 15 | “I'm out of office until 5 Dec with limited access to email. I'll reply when I'm back.” | auto_reply | Ignored; still waiting (the reminder and timeout still run) | `INV-001 \| PENDING \| -` |
+| 16 | “Haan bilkul, kar lenge! 10k theek hai.” | accept 10000 | Understood as a yes, confirms | `INV-001 \| CONFIRMED \| 10000` |
+| 17 | “No thanks.” → “Actually wait, yes I'm in!” | decline → (not read: already closed) | Nothing: once closed, an invitation never changes | `INV-001 \| DECLINED \| -` |
+| 18 | (no reply for 41 min) → (no reply for 82 min) | – | One reminder after 40 min, closed as no response 40 min later (no email) | `INV-001 \| NO_RESPONSE \| -` |
+| 19 | “I need 20000.” → (no reply for 41 min) → (no reply for 82 min) | counter 20000 | Reminder with the max on the table, then no response | `INV-001 \| NO_RESPONSE \| -` |
+| 20 | “Sure, and yes you can use it in your ads.” | accept + ad_usage_rights | Not escalated: the brief already covers ad usage, so it confirms | `INV-001 \| CONFIRMED \| 10000` |
 
 ## The emails, word for word
 
