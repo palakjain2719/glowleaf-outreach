@@ -93,4 +93,5 @@ Without any keys it runs in sandbox mode with files under `data/`. Sample roster
 4. Open `https://<app>/api/google/connect?key=<OPERATOR_KEY>` once to connect the sending Gmail.
 5. `.github/workflows/tick.yml` calls `/api/cron/tick` every 5 minutes. The tick is open on purpose: it is safe to repeat.
 
-See `docs/lessons.md` for what we learned from reviewing another build.
+See `docs/reply-playbook.md` for every kind of creator reply and the exact email the desk sends back
+(regenerate with `python scripts/playbook.py`), and `docs/lessons.md` for what we learned from reviewing another build.

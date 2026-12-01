@@ -60,8 +60,8 @@ def invite(inv: dict, fee: int) -> str:
 
 
 def reminder(inv: dict, fee: int) -> str:
-    return (f"Hi {first_name(inv)},\n\nA quick nudge on our collaboration offer below. We're locking the creator "
-            f"line-up today.\n\n{_brief(inv)}\nFee: {inr(fee)}\n\nA one-line yes or no is all we need." + SIGN)
+    return (f"Hi {first_name(inv)},\n\nA quick nudge on our collaboration offer. We're locking the creator "
+            f"line-up today, and here are the details again:\n\n{_brief(inv)}\nFee: {inr(fee)}\n\nA one-line yes or no is all we need." + SIGN)
 
 
 def counter(inv: dict, fee: int) -> str:
@@ -77,7 +77,7 @@ def confirm(inv: dict, fee: int) -> str:
 
 def polite_no(inv: dict, fee: int) -> str:
     return (f"Hi {first_name(inv)},\n\nThank you for considering this. {inr(fee)} is the most we can do for this "
-            "campaign, so we'll have to sit this one out together. We'd love to work with you on a future campaign." + SIGN)
+            "campaign, so we won't be able to go ahead this time. We'd love to work with you on a future campaign." + SIGN)
 
 
 def clarify(inv: dict, fee: int, wanted_fee_number: bool = False) -> str:

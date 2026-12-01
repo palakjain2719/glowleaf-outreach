@@ -10,7 +10,12 @@ import re
 import time
 from typing import Any, Callable, Optional
 
+import logging
+
 from . import config
+
+# google-genai warns on every reply that carries a "thought_signature" part; the text is still complete.
+logging.getLogger("google_genai.types").setLevel(logging.ERROR)
 
 
 class LLMError(RuntimeError):
