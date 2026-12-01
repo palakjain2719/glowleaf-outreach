@@ -87,12 +87,24 @@ def _map_headers(headers: List, wanted: Dict[str, List[str]]) -> Tuple[Dict[str,
     return found, missing
 
 
-def _rows(ws) -> Tuple[List, List[Tuple[int, List]]]:
-    """Header row = first non-empty row. Returns (headers, [(excel_row_number, values)]) skipping blank rows."""
+def _header_score(row, wanted: Optional[Dict[str, List[str]]]) -> int:
+    if not wanted:
+        return 0
+    normed = [_norm(c) for c in row if _clean(c)]
+    return sum(1 for aliases in wanted.values() if any(a in normed for a in aliases))
+
+
+def _rows(ws, wanted: Optional[Dict[str, List[str]]] = None) -> Tuple[List, List[Tuple[int, List]]]:
+    """Header row = the row (among the first 15 non-empty ones) that matches the most expected column names, so a
+    title line above the table is skipped. Returns (headers, [(excel_row_number, values)]) skipping blank rows."""
     rows = list(ws.iter_rows(values_only=True))
-    start = next((i for i, r in enumerate(rows) if any(_clean(c) for c in r)), None)
-    if start is None:
+    filled = [i for i, r in enumerate(rows) if any(_clean(c) for c in r)]
+    if not filled:
         return [], []
+    start = filled[0]
+    best = max(filled[:15], key=lambda i: (_header_score(rows[i], wanted), -i))
+    if _header_score(rows[best], wanted) >= 2:
+        start = best
     headers = list(rows[start])
     body = [(start + 2 + i, list(r)) for i, r in enumerate(rows[start + 1:]) if any(_clean(c) for c in r)]
     return headers, body
@@ -103,7 +115,7 @@ def _pick_sheet(wb, words: List[str], must_have: List[str]):
         if any(w in ws.title.lower() for w in words):
             return ws
     for ws in wb.worksheets:   # fall back to recognising the sheet by its headers
-        headers, _ = _rows(ws)
+        headers, _ = _rows(ws, CREATOR_COLS if "creator" in words else INVITE_COLS)
         normed = {_norm(h) for h in headers}
         if all(any(a in normed for a in alts) for alts in must_have):
             return ws
@@ -141,11 +153,11 @@ def parse_roster(data: bytes, filename: str = "") -> dict:
         return out
 
     # ------------------------------------------------------------ creators
-    c_headers, c_rows = _rows(cws)
+    c_headers, c_rows = _rows(cws, CREATOR_COLS)
     c_idx, c_missing = _map_headers(c_headers, CREATOR_COLS)
     if c_missing:
         errors.append(f"Creators sheet: missing column(s) {', '.join(c_missing)}.")
-    i_headers, i_rows = _rows(iws)
+    i_headers, i_rows = _rows(iws, INVITE_COLS)
     i_idx, i_missing = _map_headers(i_headers, INVITE_COLS)
     if i_missing:
         errors.append(f"Invitations sheet: missing column(s) {', '.join(i_missing)}.")
