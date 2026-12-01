@@ -20,8 +20,8 @@ def reply(cid, iid, text, minutes):
 def test_full_campaign(sent):
     c = start()
     assert c["ok"] and c["status"] == "running"
-    offers = [s for s in sent if "[INV-" in s["subject"] and s["to"] != "manager@example.com"]
-    assert len(offers) == 6 and all(s["subject"] == f"Glowleaf collaboration for Vitamin C Glow Serum - [INV-00{i + 1}]" for i, s in enumerate(offers))
+    offers = [s for s in sent if s["subject"].startswith("[INV-")]
+    assert len(offers) == 6 and all(s["subject"] == f"[INV-00{i + 1}] Glowleaf collaboration for Vitamin C Glow Serum" for i, s in enumerate(offers))
     assert "Vitamin C Glow Serum" in offers[0]["body"] and "₹10,000" in offers[0]["body"]
     cid = c["id"]
     reply(cid, "INV-001", "Yes, count me in!", 5)
@@ -32,7 +32,7 @@ def test_full_campaign(sent):
     reply(cid, "INV-002", "Okay, 11k works.", 12)
     # INV-006 stays silent: reminder at 40 min, closed at 80 min
     engine.tick(cid, now=T0 + dt.timedelta(minutes=41))
-    assert any(s["subject"].endswith("[INV-006]") and "nudge" in s["body"] for s in sent)
+    assert any(s["subject"].startswith("[INV-006]") and "nudge" in s["body"] for s in sent)
     out = engine.tick(cid, now=T0 + dt.timedelta(minutes=82))
     assert out["status"] == "done"
     assert out["summary"].splitlines() == ["INV-001 | CONFIRMED | 10000", "INV-002 | CONFIRMED | 11000",
@@ -51,7 +51,7 @@ def test_every_email_subject_rule(sent):
     c = start()
     engine.tick(c["id"], now=T0 + dt.timedelta(minutes=200))
     for s in sent:
-        assert (re.search(r"\[INV-\d+\]$", s["subject"]) or s["subject"].startswith("ESCALATION [INV-")
+        assert (s["subject"].startswith("[INV-") or s["subject"].startswith("ESCALATION [INV-")
                 or s["subject"] == config.SUMMARY_SUBJECT), s["subject"]
 
 
@@ -65,7 +65,7 @@ def test_one_reminder_only(sent):
     c = start()
     for m in (41, 42, 60, 79):
         engine.tick(c["id"], now=T0 + dt.timedelta(minutes=m))
-    reminders = [s for s in sent if s["subject"].endswith("[INV-001]") and "nudge" in s["body"]]
+    reminders = [s for s in sent if s["subject"].startswith("[INV-001]") and "nudge" in s["body"]]
     assert len(reminders) == 1
 
 
@@ -115,8 +115,8 @@ def test_lease_blocks_parallel_tick():
     get_store().release(c["id"])
 
 
-def test_subject_id_first_switch(monkeypatch, sent):
+def test_subject_id_last_switch(monkeypatch, sent):
     from glowleaf import config
-    monkeypatch.setattr(config, "SUBJECT_ID_FIRST", True)
+    monkeypatch.setattr(config, "SUBJECT_ID_FIRST", False)
     start()
-    assert sent[0]["subject"] == "[INV-001] Glowleaf collaboration for Vitamin C Glow Serum"
+    assert sent[0]["subject"] == "Glowleaf collaboration for Vitamin C Glow Serum - [INV-001]"

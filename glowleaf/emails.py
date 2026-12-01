@@ -1,7 +1,7 @@
 """Every email the system sends, as fixed templates. Code fills them; the LLM never writes an email,
 so no email can promise a fee, a right or a date the rules didn't allow.
 
-Creator emails always carry the invite ID in the subject ("... - [INV-001]", or "[INV-001] ..." with SUBJECT_ID_FIRST=1).
+Creator emails start their subject with the invite ID: "[INV-001] Glowleaf collaboration for <product>".
 Escalations use exactly "ESCALATION [INV-004]" and the wrap-up uses exactly "Creator outreach summary", as the brief asks.
 """
 from __future__ import annotations
