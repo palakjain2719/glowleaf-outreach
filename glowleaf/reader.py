@@ -57,12 +57,23 @@ AMOUNT_RE = re.compile(
 
 
 def strip_quoted(text: str) -> str:
-    """Keep only what the person wrote: drop quoted lines and everything after 'On ... wrote:'."""
+    """Keep only what the person wrote: drop quoted lines and everything after the reply header.
+    Handles Gmail's header split over two lines ("On Mon, 1 Dec ... <a@b.com>" / "wrote:"), Outlook's
+    "From: / Sent:" block, "-----Original Message-----", and "> " quoted lines."""
+    lines = (text or "").replace("\r\n", "\n").splitlines()
     out = []
-    for line in (text or "").splitlines():
-        if QUOTE_START.match(line.strip()):
+    for n, line in enumerate(lines):
+        s = line.strip()
+        if QUOTE_START.match(s):
             break
-        if line.strip().startswith(">"):
+        nxt = " ".join(x.strip() for x in lines[n + 1:n + 3])
+        if re.match(r"^(on|le|am|el)\s.{4,}", s, re.I) and re.search(r"wrote:|écrit|schrieb|escribió", s + " " + nxt, re.I) \
+                and not re.search(r"wrote:", " ".join(out), re.I):
+            break
+        if re.match(r"^(sent|date):\s", s, re.I) and out and re.match(r"^from:", out[-1].strip(), re.I):
+            out.pop()
+            break
+        if s.startswith(">"):
             continue
         out.append(line)
     return "\n".join(out).strip()

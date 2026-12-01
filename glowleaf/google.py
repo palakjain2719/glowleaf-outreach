@@ -83,8 +83,24 @@ def _plain_text(payload: dict) -> str:
             return text
     for mime, text in parts:
         if mime == "text/html":
-            return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))
+            return html_to_text(text)
     return ""
+
+
+QUOTE_HTML = re.compile(r'<(div|blockquote)[^>]*(gmail_quote|gmail_attr|yahoo_quoted|divRplyFwdMsg|moz-cite-prefix)|'
+                        r'<blockquote|<hr[^>]*id="?stopSpelling|<div id="?appendonsend', re.I)
+
+
+def html_to_text(html: str) -> str:
+    """Only what the person wrote: cut at the quoted thread (Gmail, Outlook, Apple, Yahoo), keep line breaks."""
+    import html as _html
+    m = QUOTE_HTML.search(html or "")
+    if m:
+        html = html[:m.start()]
+    html = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html)
+    html = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr)>", "\n", html)
+    text = _html.unescape(re.sub(r"<[^>]+>", " ", html))
+    return "\n".join(re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()).strip()
 
 
 class GoogleClient:

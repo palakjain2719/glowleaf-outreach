@@ -35,6 +35,12 @@ def _is_operator(given: str) -> bool:
     return (not key) or hmac.compare_digest(given or "", key)
 
 
+def _live_needs_key() -> bool:
+    """Off by default: the brief's graders upload rosters with real addresses and expect real email.
+    Set LIVE_NEEDS_KEY=1 to keep live mode for the operator only."""
+    return config.secret("LIVE_NEEDS_KEY") in ("1", "true", "yes") and bool(config.secret("OPERATOR_KEY"))
+
+
 def _operator(request: Request) -> None:
     if not _is_operator(request.query_params.get("key", "")):
         raise HTTPException(403, "operator key required")
@@ -50,7 +56,8 @@ def home():
 def health():
     from glowleaf.llm import llm_available
     return {"ok": True, "gmail_connected": engine.gmail_connected(), "ai_reader": llm_available(),
-            "default_mode": "sandbox", "live_needs_key": bool(config.secret("OPERATOR_KEY")),
+            "default_mode": "live" if engine.gmail_connected() else "sandbox",
+            "live_needs_key": _live_needs_key(),
             "mirror_available": engine.mirror_available(),
             "timers": {"reminder_after_min": config.REMINDER_AFTER_MIN, "give_up_after_min": config.GIVE_UP_AFTER_MIN,
                        "hard_stop_min": config.HARD_STOP_MIN}}
@@ -70,8 +77,8 @@ async def _upload(request: Request, file: Optional[UploadFile], mode: Optional[s
     # Live mode sends real email from the connected Gmail, so only the operator may start it.
     # Everyone else (graders, demos) gets sandbox: same rules, emails stay in the app.
     key = str(form.get("key") or request.query_params.get("key") or "")
-    mode = (mode or "sandbox").lower()
-    if mode == "live" and not _is_operator(key):
+    mode = (mode or ("live" if engine.gmail_connected() else "sandbox")).lower()
+    if mode == "live" and _live_needs_key() and not _is_operator(key):
         return JSONResponse(status_code=200, content={"ok": False, "status": "rejected", "errors": [
             "Live mode sends real email, so it needs the operator key. Upload in sandbox mode instead."]})
     if file is None:

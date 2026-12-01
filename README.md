@@ -50,9 +50,10 @@ The loop (`engine.tick`) pulls new Gmail replies, applies the rules, fires timer
 invitations are closed. It runs every 5 minutes from GitHub Actions, whenever the page is open, and daily from Vercel cron.
 A per-campaign lease in Postgres stops two ticks from sending the same email twice.
 
-**Modes.** *Sandbox* (the default) keeps every email in the app; you type the creator's reply ("Reply as …") and can
-skip the clock ahead. *Live* sends from the connected Gmail and reads real replies; because it sends real email it needs
-the operator key (open the app as `/?key=<OPERATOR_KEY>`, or send `key` with the upload). Typed replies are refused on
+**Modes.** *Sandbox* keeps every email in the app; you type the creator's reply ("Reply as …") and can
+skip the clock ahead. *Live* (the default once Gmail is connected) sends from the connected Gmail and reads the
+creators' real replies, so the whole negotiation runs email to email. Set `LIVE_NEEDS_KEY=1` to keep live mode for the
+operator only (`/?key=<OPERATOR_KEY>`). Typed replies are refused on
 live campaigns, so nobody can answer for a creator. Same rules, same emails in both modes.
 
 **Inbox copies (Resend).** With `RESEND_API_KEY` and `DEMO_INBOX` set, the operator can tick "Also send a real copy of

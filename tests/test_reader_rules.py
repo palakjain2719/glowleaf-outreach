@@ -117,3 +117,26 @@ def test_llm_accept_above_max_cannot_confirm():
     r = read_reply("I'll do it for 20000", 10000, "")
     d = decide(INV, r)
     assert d.get("status") != "CONFIRMED" and d["fee"] == 14000
+
+
+def test_gmail_two_line_header_is_cut():
+    text = ("Sounds good, count me in!\n\nOn Mon, 1 Dec 2026 at 10:02, Glowleaf Skincare <\nglowleaf.desk@gmail.com> wrote:\n\n"
+            "> Hi Riya,\n> Fee: ₹10,000")
+    assert strip_quoted(text) == "Sounds good, count me in!"
+
+
+def test_outlook_header_is_cut():
+    text = "I'd need 15000.\n\nFrom: Glowleaf Skincare <desk@gmail.com>\nSent: Monday, 1 December 2026 10:02\nFee: ₹10,000"
+    assert strip_quoted(text) == "I'd need 15000."
+
+
+def test_html_reply_drops_quoted_thread():
+    from glowleaf.google import html_to_text
+    html = ('<div dir="ltr">Happy to do it for 12k<br>Thanks!</div><br><div class="gmail_quote">'
+            '<div class="gmail_attr">On Mon wrote:</div><blockquote>Fee: ₹10,000</blockquote></div>')
+    assert html_to_text(html) == "Happy to do it for 12k\nThanks!"
+    assert amounts_in(html_to_text(html)) == [12000]
+
+
+def test_on_in_body_is_not_cut():
+    assert strip_quoted("On second thought, yes I'm in at 10k") == "On second thought, yes I'm in at 10k"

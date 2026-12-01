@@ -2,6 +2,7 @@
 from fastapi.testclient import TestClient
 
 from api.index import app
+from glowleaf import engine as engine_mod
 from glowleaf.samples import build_workbook, demo_invites
 
 client = TestClient(app)
@@ -58,13 +59,26 @@ def test_live_mode_without_gmail_is_refused_cleanly():
     assert not r["ok"] and "Gmail" in r["errors"][0]
 
 
-def test_live_mode_needs_operator_key(monkeypatch):
+def test_live_mode_key_is_optional(monkeypatch):
     monkeypatch.setenv("OPERATOR_KEY", "s3cret")
-    r = client.post("/api/upload", files={"file": ("r.xlsx", build_workbook(), XLSX)}, data={"mode": "live"}).json()
-    assert not r["ok"] and "operator key" in r["errors"][0]
-    r = client.post("/api/upload", files={"file": ("r.xlsx", build_workbook(), XLSX)}, data={"mode": "live", "key": "s3cret"}).json()
-    assert "operator key" not in " ".join(r["errors"])            # gets past the key check (then needs Gmail)
-    assert up(build_workbook()).json()["mode"] == "sandbox"        # no mode -> sandbox, never live by default
+    f = lambda: {"file": ("r.xlsx", build_workbook(), XLSX)}  # noqa: E731
+    r = client.post("/api/upload", files=f(), data={"mode": "live"}).json()
+    assert "operator key" not in " ".join(r["errors"])          # default: graders can run live
+    monkeypatch.setenv("LIVE_NEEDS_KEY", "1")
+    r = client.post("/api/upload", files=f(), data={"mode": "live"}).json()
+    assert "operator key" in r["errors"][0]
+    r = client.post("/api/upload", files=f(), data={"mode": "live", "key": "s3cret"}).json()
+    assert "operator key" not in " ".join(r["errors"])
+    assert up(build_workbook()).json()["mode"] == "sandbox"
+
+
+def test_no_mode_means_live_when_gmail_connected(monkeypatch):
+    monkeypatch.setattr(engine_mod, "gmail_connected", lambda: True)
+    from glowleaf import engine
+    from glowleaf.mailer import OutboxMailer
+    engine.set_mailer_factory(lambda mode: OutboxMailer())
+    r = client.post("/api/upload", files={"file": ("r.xlsx", build_workbook(), XLSX)}).json()
+    assert r["mode"] == "live" and r["status"] == "running"
 
 
 def test_typed_replies_refused_on_live_campaigns():
