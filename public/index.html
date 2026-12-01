@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glowleaf Outreach Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8f6;--card:#fff;--ink:#14231c;--muted:#5d6f66;--line:#e2e9e5;--brand:#1f4d3a;--brand2:#2f7a5a;
+--ok:#1f8a5b;--okbg:#e5f5ec;--warn:#b26b00;--warnbg:#fff3df;--bad:#b4312b;--badbg:#fdebea;--info:#2b5fb4;--infobg:#e8f0fd;--grey:#6b7280;--greybg:#eef0f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1714;--card:#16211c;--ink:#e6efe9;--muted:#93a69c;--line:#26352e;--brand:#7fd1a8;--brand2:#5cbf8f;
+--okbg:#163a29;--warnbg:#3a2c12;--badbg:#3d1a18;--infobg:#172a46;--greybg:#222b27}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+header{background:#1f4d3a;color:#fff;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700}header .sub{opacity:.8;font-size:13px}
+.pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.15)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px}h3{font-size:13px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer}
+.drop.on{border-color:var(--brand2);background:var(--okbg)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
+button.primary{background:var(--brand2);border-color:var(--brand2);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}
+select,textarea,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px}
+textarea{width:100%;min-height:60px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.errors{background:var(--badbg);border-radius:10px;padding:12px 14px}.errors li{margin:3px 0}
+.warns{background:var(--warnbg);border-radius:10px;padding:10px 14px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px}.stat b{font-size:22px;display:block}
+pre.summary{background:var(--greybg);border-radius:10px;padding:12px;font:13px/1.6 ui-monospace,Menlo,monospace;overflow:auto;margin:0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:600}tr.inv{cursor:pointer}tr.inv:hover{background:var(--greybg)}
+.s{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.s-CONFIRMED{background:var(--okbg);color:var(--ok)}.s-DECLINED{background:var(--badbg);color:var(--bad)}
+.s-ESCALATED{background:var(--warnbg);color:var(--warn)}.s-NO_RESPONSE{background:var(--greybg);color:var(--grey)}
+.s-WAITING,.s-NEW{background:var(--infobg);color:var(--info)}
+.thread{background:var(--bg);border-radius:10px;padding:10px;margin:6px 0}
+.msg{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;white-space:pre-wrap}.msg.in{border-color:var(--info)}.msg.out{border-color:var(--brand2)}
+.msg .meta{font-size:12px;color:var(--muted);white-space:normal}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px}@media(max-width:860px){.grid2{grid-template-columns:1fr}.hide-sm{display:none}}
+.event{font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.esc{border:1px solid var(--warn);background:var(--warnbg);border-radius:10px;padding:10px;margin-bottom:8px}
+.list a{display:block;padding:6px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.banner{padding:10px 14px;border-radius:10px;margin-bottom:12px}
+a{color:var(--brand2)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Glowleaf Outreach Desk</h1><div class="sub">Upload the roster once. Hear back once.</div></div>
+  <div class="pills" id="pills"></div>
+</header>
+<main>
+  <div id="banner"></div>
+  <section class="card" id="uploadCard">
+    <h2>New campaign</h2>
+    <div class="drop" id="drop">
+      <div><b>Drop the roster (.xlsx) here</b> or <label style="color:var(--brand2);cursor:pointer;text-decoration:underline">choose a file<input id="file" type="file" accept=".xlsx,.xlsm" hidden></label></div>
+      <div class="muted small" id="fileName">Two sheets: Creators and Invitations. <a href="/api/template">Download the template</a></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="small">Email mode
+        <select id="mode"><option value="live">Live: send from Gmail, read real replies</option>
+        <option value="sandbox">Sandbox: emails stay in the app, type replies yourself</option></select></label>
+      <button class="primary" id="go" disabled>Check file and send offers</button>
+      <span class="muted small">The whole file is checked first. If anything is wrong, no creator is emailed.</span>
+    </div>
+  </section>
+
+  <div id="view"></div>
+
+  <section class="card"><h2>Recent campaigns</h2><div class="list" id="list"><span class="muted">Loading…</span></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let health={},current=null,timer=null,openRow=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>n==null?'-':'₹'+Number(n).toLocaleString('en-IN');
+const ago=t=>{if(!t)return'';const d=(Date.now()-new Date(t))/60000;return d<1?'just now':d<60?Math.round(d)+' min ago':new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})};
+const LABEL={WAITING:'In conversation',NEW:'Not sent',CONFIRMED:'Confirmed',DECLINED:'Declined',ESCALATED:'Needs you',NO_RESPONSE:'No response'};
+async function api(path,opts={}){const r=await fetch(path,opts);let j;try{j=await r.json()}catch(e){j={ok:false,errors:['Unexpected server reply ('+r.status+')']}}return j}
+
+async function loadHealth(){health=await api('/api/health');
+  $('#pills').innerHTML=`<span class="pill">${health.gmail_connected?'Gmail connected':'Gmail not connected'}</span><span class="pill">${health.ai_reader?'AI reader on':'Rule reader'}</span><span class="pill">Reminder ${health.timers?.reminder_after_min} min · close ${health.timers?.give_up_after_min} min later</span>`;
+  $('#mode').value=health.default_mode||'sandbox';
+  if(!health.gmail_connected){$('#mode').querySelector('[value=live]').disabled=true}
+  const p=new URLSearchParams(location.search);
+  if(p.get('google'))$('#banner').innerHTML=`<div class="banner ${p.get('google')==='connected'?'s-CONFIRMED':'s-DECLINED'}">Gmail ${p.get('google')==='connected'?'connected':'connection failed'}.</div>`}
+
+let picked=null;
+function pick(f){picked=f;$('#fileName').textContent=f?`${f.name} · ${(f.size/1024).toFixed(1)} KB, ready to check`:'';$('#go').disabled=!f}
+$('#file').onchange=e=>pick(e.target.files[0]);
+const drop=$('#drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');pick(e.dataTransfer.files[0])};
+$('#go').onclick=async()=>{if(!picked)return;$('#go').disabled=true;$('#go').textContent='Checking and sending…';
+  const fd=new FormData();fd.append('file',picked);fd.append('mode',$('#mode').value);
+  const out=await api('/api/upload',{method:'POST',body:fd});$('#go').textContent='Check file and send offers';$('#go').disabled=false;
+  if(out.id){history.replaceState(null,'','?c='+out.id)}render(out);loadList()};
+
+function render(c){current=c;clearTimeout(timer);
+  if(!c||c.ok===false&&c.status!=='rejected'&&!c.id){$('#view').innerHTML=`<div class="card errors"><b>Something went wrong.</b><ul>${(c?.errors||[]).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;return}
+  if(c.status==='rejected'){
+    $('#view').innerHTML=`<section class="card"><h2>${esc(c.file_name||'Upload')} was not used</h2><div class="errors"><b>Nobody was emailed.</b> Fix ${c.errors.length===1?'this problem':'these '+c.errors.length+' problems'} and upload again.${c.managers?.length?` The same list was emailed to ${esc(c.managers.join(', '))}.`:''}<ul>${c.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div></section>`;return}
+  const n=c.invites.length,cnt=s=>c.invites.filter(i=>i.state===s).length,closed=n-cnt('WAITING')-cnt('NEW');
+  const spend=c.invites.reduce((a,i)=>a+(i.state==='CONFIRMED'?i.final_fee:0),0);
+  const escs=c.invites.filter(i=>i.state==='ESCALATED');
+  $('#view').innerHTML=`
+  <section class="card"><div class="row"><h2 style="margin:0">${esc(c.invites[0]?.campaign||'Campaign')}</h2>
+    <span class="s ${c.status==='done'?'s-CONFIRMED':'s-WAITING'}">${c.status==='done'?'Done, summary sent':'Running'}</span>
+    <span class="muted small">${esc(c.mode)} mode · ${esc(c.file_name)} · started ${ago(c.launched_at)}${c.mode==='sandbox'&&c.clock_offset_min?` · clock +${c.clock_offset_min} min`:''}</span>
+    <span style="margin-left:auto" class="row">${c.mode==='sandbox'&&c.status==='running'?`<button onclick="advance(${health.timers?.reminder_after_min||40})">Skip ahead ${health.timers?.reminder_after_min||40} min</button>`:''}<button onclick="refresh()">Refresh</button></span></div>
+    ${c.warnings?.length?`<div class="warns small">${c.warnings.map(esc).join('<br>')}</div>`:''}
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><b>${closed}/${n}</b><span class="muted small">accounted for</span></div>
+      <div class="stat"><b>${cnt('CONFIRMED')}</b><span class="muted small">confirmed · ${inr(spend)}</span></div>
+      <div class="stat"><b>${cnt('ESCALATED')}</b><span class="muted small">need your decision</span></div>
+      <div class="stat"><b>${cnt('DECLINED')}</b><span class="muted small">declined</span></div>
+      <div class="stat"><b>${cnt('NO_RESPONSE')}</b><span class="muted small">no response</span></div>
+      <div class="stat"><b>${cnt('WAITING')}</b><span class="muted small">still talking</span></div></div></section>
+  <div class="grid2"><div>
+  <section class="card"><h2>Creators</h2><table><thead><tr><th>Invite</th><th>Creator</th><th>Status</th><th class="hide-sm">Fee range</th><th>Fee</th><th class="hide-sm">Where it stands</th></tr></thead><tbody>
+  ${c.invites.map(i=>`<tr class="inv" onclick="toggle('${i.invite_id}')"><td><b>${esc(i.invite_id)}</b></td><td>${esc(i.name)}<div class="muted small">${esc(i.niche)}</div></td>
+   <td><span class="s s-${i.state}">${LABEL[i.state]||i.state}</span></td><td class="hide-sm small">${inr(i.standard_fee)} to ${inr(i.max_fee)}</td>
+   <td>${i.state==='CONFIRMED'?'<b>'+inr(i.final_fee)+'</b>':inr(i.on_table)+'<div class="muted small">on the table</div>'}</td>
+   <td class="hide-sm small">${esc(i.note||waitText(i,c))}</td></tr>
+   <tr id="d-${i.invite_id}" style="display:${openRow===i.invite_id?'table-row':'none'}"><td colspan="6">${detail(i,c)}</td></tr>`).join('')}
+  </tbody></table></section></div><div>
+  <section class="card"><div class="row"><h2 style="margin:0">Summary</h2><button style="margin-left:auto" onclick="navigator.clipboard.writeText(current.summary)">Copy</button></div>
+   <p class="muted small">${c.status==='done'?'Emailed to '+esc(c.managers.join(', '))+' as "Creator outreach summary".':'Emailed automatically once every invitation is closed.'}</p><pre class="summary">${esc(c.summary)}</pre></section>
+  <section class="card"><h2>Your decisions</h2>${escs.length?escs.map(i=>`<div class="esc"><b>${esc(i.invite_id)} · ${esc(i.name)}</b><div class="small">${esc(i.note)}</div><div class="small muted">Emailed to you as ESCALATION [${esc(i.invite_id)}]. Reply to ${esc(i.email)} directly.</div></div>`).join(''):'<span class="muted small">Nothing waiting. Exclusivity, ad usage and other off-brief asks land here and in your inbox.</span>'}</section>
+  <section class="card"><h2>Activity</h2>${c.events.slice().reverse().slice(0,40).map(e=>`<div class="event"><b>${esc(e.invite_id)}</b> ${esc(e.text)} <span class="muted">${ago(e.at)}</span></div>`).join('')}</section>
+  </div></div>`;
+  if(c.status==='running')timer=setTimeout(refresh,15000)}
+
+function waitText(i,c){if(i.state!=='WAITING')return'';return {offer:'Offer sent, waiting',counter:'Offered the max once, waiting',clarification:'Asked to clarify, waiting'}[i.waiting_for]+(i.reminded_count?' (reminded)':'')}
+function detail(i,c){return `<div class="thread"><div class="small muted">${esc(i.email)} · ${esc(i.product)} · ${esc(i.deliverables)} · post by ${esc(i.posting_deadline)}</div>
+  ${(i.history||[]).map(h=>`<div class="msg ${h.dir}"><div class="meta">${h.dir==='in'?'Creator replied':esc(h.kind)+' → '+esc(h.to)} · ${ago(h.at)}${h.subject?' · '+esc(h.subject):''}</div>${esc(h.text)}</div>`).join('')}
+  ${(i.readings||[]).length?`<div class="small muted">Read as: ${i.readings.map(r=>esc(r.intent)+(r.fee?' '+inr(r.fee):'')+(r.terms?.length?' + '+r.terms.map(t=>esc(t.type)).join(', '):'')+' ('+esc(r.source)+')').join(' → ')}</div>`:''}
+  ${i.state==='WAITING'?`<div style="margin-top:8px"><textarea id="r-${i.invite_id}" placeholder="Type what ${esc(i.name.split(' ')[0])} writes back (for testing without real email)…"></textarea>
+  <button class="primary" onclick="sendReply('${i.invite_id}')">Reply as ${esc(i.name.split(' ')[0])}</button></div>`:''}</div>`}
+function toggle(id){openRow=openRow===id?null:id;document.querySelectorAll('[id^="d-"]').forEach(r=>r.style.display=r.id==='d-'+openRow?'table-row':'none')}
+async function sendReply(id){const t=$('#r-'+id).value.trim();if(!t)return;render(await api(`/api/campaigns/${current.id}/reply`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_id:id,text:t})}))}
+async function advance(m){render(await api(`/api/campaigns/${current.id}/advance`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({minutes:m})}))}
+async function refresh(){if(current?.id)render(await api('/api/campaigns/'+current.id))}
+async function openC(id){history.replaceState(null,'','?c='+id);openRow=null;render(await api('/api/campaigns/'+id));scrollTo({top:$('#view').offsetTop-10,behavior:'smooth'})}
+async function loadList(){const j=await api('/api/campaigns');$('#list').innerHTML=(j.campaigns||[]).length?j.campaigns.map(c=>`<a href="?c=${c.id}" onclick="event.preventDefault();openC('${c.id}')"><b>${esc(c.file_name||c.id)}</b> <span class="s ${c.status==='rejected'?'s-DECLINED':c.status==='done'?'s-CONFIRMED':'s-WAITING'}">${c.status}</span> <span class="muted small">${c.invites} invitation(s) · ${ago(c.created_at)}</span></a>`).join(''):'<span class="muted">No campaigns yet. Upload a roster to start.</span>'}
+loadHealth();loadList();const q=new URLSearchParams(location.search).get('c');if(q)openC(q);
+</script>
+</body>
+</html>

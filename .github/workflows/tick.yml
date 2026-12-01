@@ -1,0 +1,11 @@
+# Vercel's free plan runs crons once a day; this keeps the two-hour window honest by ticking every 5 minutes.
+name: tick
+on:
+  schedule: [{ cron: "*/5 * * * *" }]
+  workflow_dispatch: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -m 55 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.APP_URL }}/api/cron/tick" || true
