@@ -1,5 +1,7 @@
 # Glowleaf Outreach Desk
 
+**Live app:** https://glowleaf-outreach-beta.vercel.app (no login)
+
 The brand manager uploads one roster. The desk emails every creator their standard fee, negotiates within the approved
 maximum, escalates anything off-brief, chases silence once, and sends **one** summary when every invitation is closed,
 all inside two hours.
@@ -11,6 +13,67 @@ INV-003 | ESCALATED | -
 INV-004 | DECLINED | -
 INV-005 | DECLINED | -
 INV-006 | NO_RESPONSE | -
+```
+
+## How to test it
+
+**In the browser (2 minutes, no email needed)**
+1. Open the app and click **Download the template** (or use `samples/Glowleaf_Demo_Roster.xlsx`).
+2. Drop it in the upload box, pick **Sandbox**, click **Check file and send offers**. Six offers are created.
+3. Click a creator and type their reply with **Reply as …**, e.g. `I need 25k`, `Fine, 14k works`,
+   `Yes but I need exclusivity`, `Please don't email me again`, `Hmm, not sure`.
+4. Click **Skip ahead 40 min** twice: silent creators get one reminder, then close as `NO_RESPONSE`.
+5. The **Summary** box shows the final lines; the same text is what the manager is emailed.
+
+**With real email (the default once Gmail is connected, as it is on the live app)**: put your own addresses in the
+roster (creator email and manager email), upload in **Live** mode, and reply from the creator inbox. Offers, counters and
+confirmations come back in the same thread; the manager inbox gets `ESCALATION [INV-xxx]` and `Creator outreach summary`.
+First emails from a new sender can land in Spam.
+
+**Bad files:** `samples/bad_missing_invitations_sheet.xlsx` and `samples/bad_three_problems.xlsx` are rejected with every
+problem listed by row, and nobody is emailed.
+
+**From a script:**
+```bash
+curl -F "file=@samples/Glowleaf_Demo_Roster.xlsx" -F mode=sandbox https://glowleaf-outreach-beta.vercel.app/api/upload
+curl -X POST -H "Content-Type: application/json" -d '{"invite_id":"INV-001","text":"I need 18000"}' \
+     https://glowleaf-outreach-beta.vercel.app/api/campaigns/<id>/reply
+curl https://glowleaf-outreach-beta.vercel.app/api/campaigns/<id>/summary
+```
+
+## Component map
+
+```mermaid
+flowchart LR
+  subgraph T[Trigger]
+    M[Brand manager<br/>uploads roster]
+  end
+  subgraph I[Input]
+    R[roster.py<br/>read + check every row]
+  end
+  subgraph C[Context]
+    X[Fee on the table, approved max,<br/>brief, reply minus quoted text]
+  end
+  subgraph P[Processing]
+    V[reader.py checks the AI:<br/>fee must be in the reply,<br/>opt-out wins, term safety net]
+    RU[rules.py<br/>decides every outcome]
+    TM[Timers: 1 reminder,<br/>NO_RESPONSE, 2-hour stop]
+  end
+  subgraph A[AI]
+    G[Gemini reads the reply:<br/>intent, fee, extra terms]
+  end
+  subgraph O[Output]
+    E[Fixed email templates<br/>via Gmail]
+    S[Creator outreach summary]
+  end
+  H{{Human gate:<br/>manager decides escalations}}
+  M --> R -->|bad file: list problems,<br/>email manager, send nothing| M
+  R -->|sound| E
+  E -->|creator replies| X --> G --> V --> RU
+  RU --> E
+  RU -->|exclusivity / ad usage / off-brief| H
+  TM --> E
+  RU -->|all closed| S --> M
 ```
 
 ## The rules (code, not the AI, decides every one)
@@ -78,7 +141,9 @@ owner's own address and cannot receive replies, so this is for demos and checks,
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest -q          # 53 tests, offline
+.venv/bin/python -m pytest -q          # 117 tests, offline
+.venv/bin/python scripts/sweep.py      # 53 roster layouts and broken files
+.venv/bin/python scripts/sweep.py --url https://glowleaf-outreach-beta.vercel.app   # same, against a deployment
 .venv/bin/uvicorn api.index:app --port 8765
 ```
 
