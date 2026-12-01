@@ -197,6 +197,8 @@ pre.summary{background:#1c1416;color:#fff;border-radius:12px;padding:14px;font:1
 </div>
 <script>
 const $=s=>document.querySelector(s);let health={},current=null,timer=null,openRow=null;
+// Operator key (for live mode) comes from ?key=… once and is kept for this tab only.
+let opKey='';try{const kq=new URLSearchParams(location.search).get('key');if(kq)sessionStorage.setItem('opKey',kq);opKey=sessionStorage.getItem('opKey')||''}catch(e){opKey=new URLSearchParams(location.search).get('key')||''}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>n==null?'-':'₹'+Number(n).toLocaleString('en-IN');
 const k=n=>n>=1000?'₹'+(n/1000).toFixed(n%1000?1:0)+'k':inr(n);
@@ -215,8 +217,10 @@ async function api(path,opts={}){const r=await fetch(path,opts);let j;try{j=awai
 async function loadHealth(){health=await api('/api/health');
   $('#pills').innerHTML=`<span class="chip"><span class="dot" style="background:${health.gmail_connected?'#4ade80':'#fca5a5'}"></span>${health.gmail_connected?'Gmail connected':'Sandbox email'}</span><span class="chip">${health.ai_reader?'AI reader on':'Rule reader'}</span>`;
   $('#sideStatus').innerHTML=`<div><span class="dot" style="background:${health.gmail_connected?'#16a34a':'#f59e0b'}"></span>${health.gmail_connected?'Gmail connected':'Gmail not connected'}</div><div><span class="dot" style="background:${health.ai_reader?'#16a34a':'#f59e0b'}"></span>${health.ai_reader?'AI reads replies':'Rule reader'}</div><div><span class="dot" style="background:var(--red)"></span>Reminder ${health.timers?.reminder_after_min} min · close ${health.timers?.give_up_after_min} min later</div>`;
-  $('#mode').value=health.default_mode||'sandbox';
-  if(!health.gmail_connected){$('#mode').querySelector('[value=live]').disabled=true}
+  const canLive=health.gmail_connected&&(opKey||!health.live_needs_key);
+  const lo=$('#mode').querySelector('[value=live]');lo.disabled=!canLive;
+  if(!canLive)lo.textContent=health.gmail_connected?'Live: needs the operator link':'Live: Gmail not connected';
+  $('#mode').value=canLive?'live':'sandbox';
   const p=new URLSearchParams(location.search);
   if(p.get('google'))$('#banner').innerHTML=`<div class="banner ${p.get('google')==='connected'?'s-CONFIRMED':'s-DECLINED'}">Gmail ${p.get('google')==='connected'?'connected':'connection failed'}.</div>`}
 
@@ -226,7 +230,7 @@ $('#file').onchange=e=>pick(e.target.files[0]);
 const drop=$('#drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');pick(e.dataTransfer.files[0])};
 $('#go').onclick=async()=>{if(!picked)return;const g=$('#go');g.disabled=true;const html=g.innerHTML;g.textContent='Checking and sending…';
-  const fd=new FormData();fd.append('file',picked);fd.append('mode',$('#mode').value);
+  const fd=new FormData();fd.append('file',picked);fd.append('mode',$('#mode').value);if(opKey)fd.append('key',opKey);
   const out=await api('/api/upload',{method:'POST',body:fd});g.innerHTML=html;g.disabled=false;
   if(out.id){history.replaceState(null,'','?c='+out.id)}render(out);loadList()};
 
@@ -277,7 +281,7 @@ function render(c){current=c;clearTimeout(timer);
       ${inv.slice().sort((a,b)=>b.max_fee-a.max_fee).map(i=>{const f=i.state==='CONFIRMED'?i.final_fee:i.on_table;return `<div class="fee"><span>${esc(i.name)}</span><div class="track"><div class="fill ${i.state==='CONFIRMED'?'':'open'}" style="width:${Math.min(100,f/i.max_fee*100)}%"></div></div><span class="small"><b>${k(f)}</b> / ${k(i.max_fee)}</span></div>`}).join('')}</div>
   </div>
   <div class="grid g2" style="margin-top:16px">
-    <div class="card"><div class="hd"><h2>Creators</h2><span class="r muted small">Click a row to see the thread${c.status==='running'?' and reply as the creator':''}</span></div>
+    <div class="card"><div class="hd"><h2>Creators</h2><span class="r muted small">Click a row to see the thread${c.status==='running'&&c.mode==='sandbox'?' and reply as the creator':''}</span></div>
       <div style="overflow-x:auto"><table><thead><tr><th>Creator</th><th>Status</th><th class="hide-sm">Fee range</th><th>Fee</th><th class="hide-sm">Where it stands</th></tr></thead><tbody>
       ${inv.map((i,x)=>`<tr class="inv" onclick="toggle('${i.invite_id}')"><td><div class="who"><div class="av" style="background:${AVC[x%AVC.length]}">${initials(i.name)}</div><div><b>${esc(i.name)}</b><div class="muted small">${esc(i.invite_id)} · ${esc(i.niche)}</div></div></div></td>
        <td><span class="s s-${i.state}">${LABEL[i.state]||i.state}</span></td><td class="hide-sm small">${k(i.standard_fee)} – ${k(i.max_fee)}</td>
@@ -301,7 +305,7 @@ function waitText(i){if(i.state!=='WAITING')return'';return ({offer:'Offer sent,
 function detail(i){return `<div class="thread"><div class="small muted">${esc(i.email)} · ${esc(i.product)} · ${esc(i.deliverables)} · post by ${esc(i.posting_deadline)}</div>
   ${(i.history||[]).map(h=>`<div class="msg ${h.dir}"><div class="meta">${h.dir==='in'?esc(i.name.split(' ')[0])+' replied':esc(h.kind)+' → '+esc(h.to)} · ${ago(h.at)}</div>${h.subject?`<div style="font-weight:600;margin-bottom:4px">${esc(h.subject)}</div>`:''}${esc(h.text)}</div>`).join('')}
   ${(i.readings||[]).length?`<div class="reading">Read as: ${i.readings.map(r=>esc(r.intent)+(r.fee?' '+inr(r.fee):'')+(r.terms?.length?' + '+r.terms.map(t=>esc(t.type)).join(', '):'')+' ('+esc(r.source)+')').join(' → ')}</div>`:''}
-  ${i.state==='WAITING'?`<div style="margin-top:10px;display:grid;gap:8px;justify-items:start"><textarea id="r-${i.invite_id}" placeholder="Type what ${esc(i.name.split(' ')[0])} writes back (for testing without real email)…" onclick="event.stopPropagation()"></textarea>
+  ${i.state==='WAITING'&&current&&current.mode==='sandbox'?`<div style="margin-top:10px;display:grid;gap:8px;justify-items:start"><textarea id="r-${i.invite_id}" placeholder="Type what ${esc(i.name.split(' ')[0])} writes back (for testing without real email)…" onclick="event.stopPropagation()"></textarea>
   <button class="primary" onclick="event.stopPropagation();sendReply('${i.invite_id}')">Reply as ${esc(i.name.split(' ')[0])}</button></div>`:''}</div>`}
 function toggle(id){openRow=openRow===id?null:id;document.querySelectorAll('[id^="d-"]').forEach(r=>r.style.display=r.id==='d-'+openRow?'table-row':'none')}
 async function sendReply(id){const t=$('#r-'+id).value.trim();if(!t)return;await loadHealthChips();render(await api(`/api/campaigns/${current.id}/reply`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_id:id,text:t})}))}

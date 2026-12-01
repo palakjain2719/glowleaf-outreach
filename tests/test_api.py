@@ -58,6 +58,25 @@ def test_live_mode_without_gmail_is_refused_cleanly():
     assert not r["ok"] and "Gmail" in r["errors"][0]
 
 
+def test_live_mode_needs_operator_key(monkeypatch):
+    monkeypatch.setenv("OPERATOR_KEY", "s3cret")
+    r = client.post("/api/upload", files={"file": ("r.xlsx", build_workbook(), XLSX)}, data={"mode": "live"}).json()
+    assert not r["ok"] and "operator key" in r["errors"][0]
+    r = client.post("/api/upload", files={"file": ("r.xlsx", build_workbook(), XLSX)}, data={"mode": "live", "key": "s3cret"}).json()
+    assert "operator key" not in " ".join(r["errors"])            # gets past the key check (then needs Gmail)
+    assert up(build_workbook()).json()["mode"] == "sandbox"        # no mode -> sandbox, never live by default
+
+
+def test_typed_replies_refused_on_live_campaigns():
+    from glowleaf import engine
+    cid = up(build_workbook()).json()["id"]
+    c = engine.load(cid)
+    c["mode"] = "live"
+    engine.save(c)
+    r = client.post(f"/api/campaigns/{cid}/reply", json={"invite_id": "INV-001", "text": "yes"})
+    assert r.status_code == 403
+
+
 def test_sandbox_skip_ahead():
     cid = up(build_workbook()).json()["id"]
     r = client.post(f"/api/campaigns/{cid}/advance", json={"minutes": 200}).json()

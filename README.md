@@ -50,16 +50,18 @@ The loop (`engine.tick`) pulls new Gmail replies, applies the rules, fires timer
 invitations are closed. It runs every 5 minutes from GitHub Actions, whenever the page is open, and daily from Vercel cron.
 A per-campaign lease in Postgres stops two ticks from sending the same email twice.
 
-**Modes.** *Live* sends from the connected Gmail and reads real replies. *Sandbox* keeps every email in the app; you
-type the creator's reply ("Reply as …") and can skip the clock ahead. Same rules, same emails.
+**Modes.** *Sandbox* (the default) keeps every email in the app; you type the creator's reply ("Reply as …") and can
+skip the clock ahead. *Live* sends from the connected Gmail and reads real replies; because it sends real email it needs
+the operator key (open the app as `/?key=<OPERATOR_KEY>`, or send `key` with the upload). Typed replies are refused on
+live campaigns, so nobody can answer for a creator. Same rules, same emails in both modes.
 
 ## API (for scripts)
 
 | Call | Does |
 |---|---|
-| `POST /api/upload` (multipart, field `file`; optional `mode=live\|sandbox`) | Checks the roster; if sound, sends the offers. Always HTTP 200 with JSON: `ok`, `id`, `status`, `errors`, `invites`, `summary` |
+| `POST /api/upload` (multipart, field `file`; optional `mode=sandbox\|live`, `key` for live) | Checks the roster; if sound, sends the offers. Always HTTP 200 with JSON: `ok`, `id`, `status`, `errors`, `invites`, `summary` |
 | `GET /api/campaigns/{id}` | Moves the campaign forward and returns its state |
-| `POST /api/campaigns/{id}/reply` `{"invite_id","text"}` | A creator reply typed in (testing without email) |
+| `POST /api/campaigns/{id}/reply` `{"invite_id","text"}` | Sandbox only: a creator reply typed in |
 | `GET /api/campaigns/{id}/summary` | The summary lines as plain text |
 | `POST /api/campaigns/{id}/advance` `{"minutes"}` | Sandbox only: move the clock |
 | `GET /api/template` | The roster template |

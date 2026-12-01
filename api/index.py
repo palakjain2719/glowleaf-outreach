@@ -30,9 +30,13 @@ async def _any_error(request: Request, exc: Exception):  # the app answers, neve
     return JSONResponse(status_code=500, content={"ok": False, "errors": [f"Server error: {type(exc).__name__}: {str(exc)[:200]}"]})
 
 
-def _operator(request: Request) -> None:
+def _is_operator(given: str) -> bool:
     key = config.secret("OPERATOR_KEY")
-    if key and not hmac.compare_digest(request.query_params.get("key", ""), key):
+    return (not key) or hmac.compare_digest(given or "", key)
+
+
+def _operator(request: Request) -> None:
+    if not _is_operator(request.query_params.get("key", "")):
         raise HTTPException(403, "operator key required")
 
 
@@ -46,7 +50,7 @@ def home():
 def health():
     from glowleaf.llm import llm_available
     return {"ok": True, "gmail_connected": engine.gmail_connected(), "ai_reader": llm_available(),
-            "default_mode": "live" if engine.gmail_connected() else "sandbox",
+            "default_mode": "sandbox", "live_needs_key": bool(config.secret("OPERATOR_KEY")),
             "timers": {"reminder_after_min": config.REMINDER_AFTER_MIN, "give_up_after_min": config.GIVE_UP_AFTER_MIN,
                        "hard_stop_min": config.HARD_STOP_MIN}}
 
@@ -59,9 +63,16 @@ def template():
 
 # ---------------------------------------------------------------- campaigns
 async def _upload(request: Request, file: Optional[UploadFile], mode: Optional[str], launch: Optional[str]):
+    form = await request.form()
     if file is None:   # accept any field name for the file
-        form = await request.form()
         file = next((v for v in form.values() if hasattr(v, "read")), None)
+    # Live mode sends real email from the connected Gmail, so only the operator may start it.
+    # Everyone else (graders, demos) gets sandbox: same rules, emails stay in the app.
+    key = str(form.get("key") or request.query_params.get("key") or "")
+    mode = (mode or "sandbox").lower()
+    if mode == "live" and not _is_operator(key):
+        return JSONResponse(status_code=200, content={"ok": False, "status": "rejected", "errors": [
+            "Live mode sends real email, so it needs the operator key. Upload in sandbox mode instead."]})
     if file is None:
         return JSONResponse(status_code=400, content={"ok": False, "status": "rejected",
                                                       "errors": ["No file was uploaded. Send the roster .xlsx as form field 'file'."]})
@@ -109,8 +120,9 @@ def campaign(cid: str, sync: int = 1):
 
 
 @app.post("/api/campaigns/{cid}/start")
-def start(cid: str):
-    _get(cid)
+def start(cid: str, request: Request):
+    if _get(cid).get("mode") == "live":
+        _operator(request)
     return engine.start(cid)
 
 
@@ -128,6 +140,8 @@ class ReplyIn(BaseModel):
 @app.post("/api/campaigns/{cid}/reply")
 def reply(cid: str, body: ReplyIn):
     c = _get(cid)
+    if c.get("mode") != "sandbox":   # live replies only ever come from the creator's own email
+        raise HTTPException(403, "Typed replies are only for sandbox campaigns; live campaigns read replies from Gmail.")
     iid = body.invite_id.strip().upper()
     if iid not in c.get("invites", {}):
         raise HTTPException(404, f"{iid} is not in this campaign")
