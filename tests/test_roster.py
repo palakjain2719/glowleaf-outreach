@@ -90,3 +90,18 @@ def test_empty_file():
 def test_missing_column():
     r = ok(invite_headers=["invite_id", "creator_id", "campaign", "product", "deliverables", "posting_deadline", "x"])
     assert any("manager_email" in e for e in r["errors"])
+
+
+def test_missing_product_column_uses_campaign_name():
+    import io, openpyxl
+    from glowleaf.roster import parse_roster
+    from glowleaf.samples import build_workbook
+    wb = openpyxl.load_workbook(io.BytesIO(build_workbook()))
+    ws = wb["Invitations"]
+    col = [c.value for c in ws[1]].index("product") + 1
+    ws.delete_cols(col)
+    buf = io.BytesIO(); wb.save(buf)
+    out = parse_roster(buf.getvalue(), "probe.xlsx")
+    assert out["ok"], out["errors"]
+    assert out["invites"][0]["product"] == out["invites"][0]["campaign"]
+    assert any("product" in w for w in out["warnings"])

@@ -34,7 +34,7 @@ INVITE_COLS = {
     "manager_email": ["manager_email", "brand_manager_email", "report_to", "report_to_email", "manager",
                       "reporting_email", "bm_email", "brand_manager"],
 }
-OPTIONAL = {"niche"}
+OPTIONAL = {"niche", "product"}   # no product column: the campaign name stands in (warning, not an error)
 
 
 def _norm(h) -> str:
@@ -161,6 +161,8 @@ def parse_roster(data: bytes, filename: str = "") -> dict:
     i_idx, i_missing = _map_headers(i_headers, INVITE_COLS)
     if i_missing:
         errors.append(f"Invitations sheet: missing column(s) {', '.join(i_missing)}.")
+    if "product" not in i_idx:
+        warnings.append("Invitations sheet has no product column, so the campaign name is used as the product.")
     if errors:
         return out
     if not c_rows:
@@ -229,6 +231,8 @@ def parse_roster(data: bytes, filename: str = "") -> dict:
         elif not EMAIL_RE.match(mgr):
             errors.append(f"{where}: manager email '{mgr}' is not a valid email address.")
         fields = {f: _clean(get(f)) for f in ("campaign", "product", "deliverables")}
+        if "product" not in i_idx:
+            fields["product"] = fields["campaign"]
         for f, v in fields.items():
             if not v:
                 errors.append(f"{where}: {f} is blank.")
