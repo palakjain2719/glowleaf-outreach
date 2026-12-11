@@ -125,6 +125,37 @@ class SupabaseStore:
         self.put("lease", key, {"until": ""})
 
 
+class ResilientStore:
+    """Supabase first. If Supabase cannot be reached at all (project paused, DNS gone, network down), switch this
+    server instance to files in /tmp, so uploads, replies and the summary keep working in sandbox mode instead of
+    failing. Supabase *errors* (bad query, 4xx/5xx) are still raised: only an unreachable database falls back."""
+
+    def __init__(self, primary, fallback_root=None):
+        self.primary = primary
+        self.fallback_root = fallback_root
+        self.fallback = None
+
+    @property
+    def kind(self):
+        return "file-fallback" if self.fallback else self.primary.kind
+
+    def _call(self, name, *a, **kw):
+        if self.fallback is None:
+            try:
+                return getattr(self.primary, name)(*a, **kw)
+            except (requests.ConnectionError, requests.Timeout) as e:
+                print(f"[store] Supabase unreachable ({type(e).__name__}); using local files on this instance")
+                self.fallback = FileStore(self.fallback_root or config.DATA_DIR)
+        return getattr(self.fallback, name)(*a, **kw)
+
+    def all(self, *a, **kw): return self._call("all", *a, **kw)
+    def get(self, *a, **kw): return self._call("get", *a, **kw)
+    def put(self, *a, **kw): return self._call("put", *a, **kw)
+    def delete(self, *a, **kw): return self._call("delete", *a, **kw)
+    def try_lease(self, *a, **kw): return self._call("try_lease", *a, **kw)
+    def release(self, *a, **kw): return self._call("release", *a, **kw)
+
+
 _STORE = None
 
 
@@ -133,8 +164,8 @@ def get_store():
     global _STORE
     url, key = config.secret("SUPABASE_URL"), config.secret("SUPABASE_SERVICE_ROLE_KEY")
     if url and key:
-        if not isinstance(_STORE, SupabaseStore):
-            _STORE = SupabaseStore(url, key)
+        if not isinstance(_STORE, ResilientStore):
+            _STORE = ResilientStore(SupabaseStore(url, key))
         return _STORE
     if not isinstance(_STORE, FileStore) or _STORE.root != config.DATA_DIR:
         _STORE = FileStore(config.DATA_DIR)
